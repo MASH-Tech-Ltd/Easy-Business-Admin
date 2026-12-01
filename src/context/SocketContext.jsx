@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
+import { registerAdminFcmToken, unregisterAdminFcmToken } from '../utils/fcm';
+import FcmPermissionPrompt from '../components/FcmPermissionPrompt';
 
 const SocketContext = createContext({
   socket: null,
@@ -12,6 +14,7 @@ let currentJoinedUserId = null;
 export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(globalSocket);
   const [isConnected, setIsConnected] = useState(globalSocket?.connected || false);
+  const [activeUserId, setActiveUserId] = useState(null);
 
   useEffect(() => {
     const checkAuthAndConnect = () => {
@@ -23,7 +26,11 @@ export const SocketProvider = ({ children }) => {
           globalSocket.close();
           globalSocket = null;
         }
+        if (currentJoinedUserId) {
+          unregisterAdminFcmToken();
+        }
         currentJoinedUserId = null;
+        setActiveUserId(null);
         setSocket(null);
         setIsConnected(false);
         return;
@@ -33,6 +40,7 @@ export const SocketProvider = ({ children }) => {
       try {
         user = JSON.parse(storedUser);
       } catch (e) {}
+      setActiveUserId(user?._id ? String(user._id) : null);
 
       if (currentJoinedUserId && currentJoinedUserId !== user?._id) {
         if (globalSocket) {
@@ -64,6 +72,7 @@ export const SocketProvider = ({ children }) => {
         if (currentJoinedUserId !== user._id) {
           currentJoinedUserId = user._id;
           currentSocket.emit('join_user_room', user._id);
+          registerAdminFcmToken(user._id);
         }
       };
 
@@ -95,6 +104,7 @@ export const SocketProvider = ({ children }) => {
   return (
     <SocketContext.Provider value={{ socket, isConnected }}>
       {children}
+      <FcmPermissionPrompt userId={activeUserId} />
     </SocketContext.Provider>
   );
 };

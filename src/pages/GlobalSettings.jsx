@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Settings, Save, Globe, Mail, Shield, Server, RefreshCw, Activity, Lock, AlertTriangle, Wallet, Plus, Trash, Check, X, ArrowUp, ArrowDown, ChevronUp, ChevronDown, ExternalLink, Eye, Palette, Sparkles, Link as LinkIcon, Zap, Store, Truck, Share2, Info, Users, HelpCircle, BookOpen, Video, Play, HardDrive } from 'lucide-react';
+import { Settings, Save, Globe, Mail, Shield, Server, RefreshCw, Activity, Lock, AlertTriangle, Wallet, Plus, Trash, Check, X, ArrowUp, ArrowDown, ChevronUp, ChevronDown, ExternalLink, Eye, Palette, Sparkles, Link as LinkIcon, Zap, Store, Truck, Share2, Info, Users, HelpCircle, BookOpen, Video, Play, HardDrive, Bell } from 'lucide-react';
 import ResourceSettingsTab from '../components/ResourceSettingsTab';
+import FcmSettingsTab from '../components/FcmSettingsTab';
 import { toast } from 'react-toastify';
 import api from '../utils/api';
 import { MFSLogo } from '../components/MFSLogo';
@@ -63,6 +64,7 @@ const VALID_GLOBAL_TABS = new Set([
   'affiliate',
   'videos',
   'resource',
+  'fcm',
 ]);
 
 export default function GlobalSettings() {
@@ -484,6 +486,10 @@ export default function GlobalSettings() {
       toast.info('Use the "Save Resource Settings" button inside Resource & Bandwidth Management.');
       return;
     }
+    if (activeTab === 'fcm') {
+      toast.info('Use the "Save FCM Settings" button inside Push Notifications (FCM).');
+      return;
+    }
     setIsSaving(true);
     const toastId = toast.loading('Saving settings...');
     try {
@@ -889,6 +895,15 @@ export default function GlobalSettings() {
           >
             <HardDrive className={`w-4 h-4 sm:w-5 sm:h-5 ${activeTab === 'resource' ? 'text-blue-600' : 'text-slate-400'}`} />
             Resource & Bandwidth Management
+          </button>
+          <button 
+            onClick={() => setActiveTab('fcm')}
+            className={`flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap lg:whitespace-normal shrink-0 lg:w-full cursor-pointer ${
+              activeTab === 'fcm' ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50'
+            }`}
+          >
+            <Bell className={`w-4 h-4 sm:w-5 sm:h-5 ${activeTab === 'fcm' ? 'text-blue-600' : 'text-slate-400'}`} />
+            Push Notifications (FCM)
           </button>
         </div>
 
@@ -2958,6 +2973,7 @@ export default function GlobalSettings() {
           )}
 
           {activeTab === 'resource' && <ResourceSettingsTab />}
+          {activeTab === 'fcm' && <FcmSettingsTab />}
         </div>
       </div>
 
