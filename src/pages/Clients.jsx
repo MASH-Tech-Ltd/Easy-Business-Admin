@@ -19,6 +19,7 @@ import {
   Package,
   Layers,
   Calendar,
+  Bell,
 } from "lucide-react";
 import { OrdersModal, CustomersModal, LeadsModal } from "../components/clientDetails";
 
@@ -352,9 +353,27 @@ export default function Clients() {
                   {client.domain || "N/A"}
                 </td>
                 <td className="px-6 py-4">
-                  <div className="flex items-center gap-2 text-slate-600">
-                    <Shield className="w-4 h-4 text-emerald-500" />
-                    {client.ownerId?.email || "N/A"}
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2 text-slate-600">
+                      <Shield className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <span>{client.ownerId?.email || "N/A"}</span>
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-medium">
+                      <Bell
+                        className={`w-3.5 h-3.5 ${
+                          (client.fcmTokenCount ?? 0) > 0 ? "text-blue-600" : "text-slate-400"
+                        }`}
+                      />
+                      <span
+                        className={`px-2 py-0.5 rounded-full border ${
+                          (client.fcmTokenCount ?? 0) > 0
+                            ? "bg-blue-50 text-blue-700 border-blue-200"
+                            : "bg-slate-50 text-slate-500 border-slate-200"
+                        }`}
+                      >
+                        FCM Tokens: {client.fcmTokenCount ?? 0} / {client.maxFcmTokens ?? 2}
+                      </span>
+                    </div>
                   </div>
                 </td>
 

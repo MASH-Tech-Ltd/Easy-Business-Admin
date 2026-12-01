@@ -62,12 +62,8 @@ export async function registerAdminFcmToken(userId, options = {}) {
 
     if (!token) return null;
 
-    const cachedKey = `fcm_token_user_${userId}`;
-    if (localStorage.getItem(cachedKey) !== token) {
-      await api.post('/notifications/fcm-token', { token });
-      localStorage.setItem(cachedKey, token);
-      localStorage.setItem('fcm_active_token', token);
-    }
+    await api.post('/notifications/fcm-token', { token });
+    localStorage.setItem('fcm_active_token', token);
 
     if (!foregroundListenerBound) {
       foregroundListenerBound = true;
