@@ -350,6 +350,56 @@ export default function Users() {
                           {activeUser.tenantId.status}
                         </p>
                       </div>
+                      <div className="col-span-2 pt-2 border-t border-purple-200/70 flex items-center justify-between">
+                        <div>
+                          <p className="text-xs text-purple-400">Billing Type</p>
+                          <p className="text-purple-900 font-bold text-xs">
+                            {activeUser.tenantId.isPlatformDemo
+                              ? "Platform Demo (Excluded from Revenue)"
+                              : "Regular Merchant"}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const nextDemo = !activeUser.tenantId.isPlatformDemo;
+                              const res = await api.patch(
+                                `/tenants/update-tenant/${activeUser.tenantId._id}`,
+                                { isPlatformDemo: nextDemo },
+                              );
+                              if (res.data?.success || res.data?.status === "ok") {
+                                toast.success(
+                                  `Updated to ${nextDemo ? "Platform Demo" : "Regular Merchant"}`,
+                                );
+                                setActiveUser((prev) =>
+                                  prev
+                                    ? {
+                                        ...prev,
+                                        tenantId: {
+                                          ...prev.tenantId,
+                                          isPlatformDemo: nextDemo,
+                                        },
+                                      }
+                                    : prev,
+                                );
+                                fetchUsers();
+                              }
+                            } catch (err) {
+                              toast.error("Failed to update billing type");
+                            }
+                          }}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-colors ${
+                            activeUser.tenantId.isPlatformDemo
+                              ? "bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700"
+                              : "bg-white text-purple-700 border-purple-300 hover:bg-purple-100"
+                          }`}
+                        >
+                          {activeUser.tenantId.isPlatformDemo
+                            ? "Platform Demo ✓"
+                            : "Mark as Platform"}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}

@@ -584,7 +584,7 @@ export default function PaymentVerifications() {
   const approvedRevenue =
     serverStats?.approvedRevenue ??
     paymentsList
-      .filter((p) => p.status === "approved")
+      .filter((p) => p.status === "approved" && !p.tenantId?.isPlatformDemo)
       .reduce((sum, p) => sum + (p.amount || 0), 0);
 
   return (
@@ -888,8 +888,13 @@ export default function PaymentVerifications() {
                       }`}
                     >
                       <td className="px-6 py-4">
-                        <div className={`font-bold ${isRejected ? "text-slate-700" : "text-slate-900"}`}>
-                          {p.tenantId?.name || "Unknown Store"}
+                        <div className={`font-bold flex items-center gap-1.5 flex-wrap ${isRejected ? "text-slate-700" : "text-slate-900"}`}>
+                          <span>{p.tenantId?.name || "Unknown Store"}</span>
+                          {p.tenantId?.isPlatformDemo && (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">
+                              Platform Demo
+                            </span>
+                          )}
                         </div>
                         <div className="text-xs text-slate-400 font-mono">
                           {p.tenantId?.customDomain &&
@@ -906,9 +911,16 @@ export default function PaymentVerifications() {
                         <div className="font-bold text-slate-800">
                           {p.purposeTitle || p.purpose}
                         </div>
-                        <span className="inline-block mt-0.5 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                          {p.purpose}
-                        </span>
+                        <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                          <span className="inline-block text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                            {p.purpose}
+                          </span>
+                          {p.resourceAddonPurchaseId && (
+                            <span className="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-100 text-purple-700">
+                              Resource • {String(p.resourceAddonPurchaseId.category || "").replace("_", " ")}
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="px-6 py-4">

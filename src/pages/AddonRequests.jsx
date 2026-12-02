@@ -394,8 +394,13 @@ export default function AddonRequests() {
                     className={`hover:bg-slate-50 transition-colors ${req.status === "pending" ? "bg-amber-50/20" : ""}`}
                   >
                     <td className="px-6 py-4">
-                      <div className="font-semibold text-slate-900">
-                        {req.tenant?.name || "Unknown Store"}
+                      <div className="font-semibold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                        <span>{req.tenant?.name || "Unknown Store"}</span>
+                        {req.tenant?.isPlatformDemo && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">
+                            Platform Demo
+                          </span>
+                        )}
                       </div>
                       <div className="text-xs text-slate-400 mt-0.5 font-mono">
                         {req.tenant?.customDomain &&
@@ -408,8 +413,15 @@ export default function AddonRequests() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="font-semibold text-[#5022C3]">
-                        {req.addonDetails?.name || "Unknown Add-on"}
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-semibold text-[#5022C3]">
+                          {req.addonDetails?.name || "Unknown Add-on"}
+                        </span>
+                        {req.isResourceAddon && (
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-100 text-purple-700">
+                            Resource • {String(req.resourceCategory || "").replace("_", " ")}
+                          </span>
+                        )}
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5">
                         ৳ {req.addonDetails?.price || 0} /{" "}
@@ -417,21 +429,32 @@ export default function AddonRequests() {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-xs font-medium text-slate-700">
-                        Used:{" "}
-                        <span className="font-bold text-slate-900">
-                          {req.used || 0}
-                        </span>{" "}
-                        / {req.limit || 0}
-                      </div>
-                      <div className="w-24 bg-slate-200 rounded-full h-1.5 mt-1">
-                        <div
-                          className={`h-1.5 rounded-full ${req.used >= req.limit && req.limit > 0 ? "bg-red-500" : "bg-[#5022C3]"}`}
-                          style={{
-                            width: `${Math.min(((req.used || 0) / (req.limit || 1)) * 100, 100)}%`,
-                          }}
-                        ></div>
-                      </div>
+                      {req.isResourceAddon ? (
+                        <div className="text-xs font-medium text-slate-700">
+                          Capacity:{" "}
+                          <span className="font-bold text-slate-900">
+                            {req.limit || 0} MB
+                          </span>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="text-xs font-medium text-slate-700">
+                            Used:{" "}
+                            <span className="font-bold text-slate-900">
+                              {req.used || 0}
+                            </span>{" "}
+                            / {req.limit || 0}
+                          </div>
+                          <div className="w-24 bg-slate-200 rounded-full h-1.5 mt-1">
+                            <div
+                              className={`h-1.5 rounded-full ${req.used >= req.limit && req.limit > 0 ? "bg-red-500" : "bg-[#5022C3]"}`}
+                              style={{
+                                width: `${Math.min(((req.used || 0) / (req.limit || 1)) * 100, 100)}%`,
+                              }}
+                            ></div>
+                          </div>
+                        </>
+                      )}
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex flex-col gap-1">
@@ -518,6 +541,72 @@ export default function AddonRequests() {
                       })()}
                     </td>
                     <td className="px-6 py-4 text-right">
+                      {req.isResourceAddon ? (
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          {req.status === "pending" && req.paymentInfo?._id && (
+                            <>
+                              <button
+                                onClick={async () => {
+                                  try {
+                                    setActionLoading(`${req.resourcePurchaseId}-approve`);
+                                    await api.put(`/billing/verify-payment/${req.paymentInfo._id}`, { status: "approved" });
+                                    toast.success("Resource add-on payment approved & activated!");
+                                    fetchRequests();
+                                  } catch (err) {
+                                    toast.error(err?.response?.data?.message || "Failed to approve resource add-on");
+                                  } finally {
+                                    setActionLoading(null);
+                                  }
+                                }}
+                                disabled={actionLoading === `${req.resourcePurchaseId}-approve`}
+                                className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-semibold gap-1 bg-green-100 text-green-700 hover:bg-green-200 transition-colors cursor-pointer"
+                              >
+                                <Check className="w-3 h-3" /> Approve
+                              </button>
+                              <button
+                                onClick={async () => {
+                                  try {
+                                    setActionLoading(`${req.resourcePurchaseId}-reject`);
+                                    await api.put(`/billing/verify-payment/${req.paymentInfo._id}`, { status: "rejected" });
+                                    toast.success("Resource add-on payment rejected!");
+                                    fetchRequests();
+                                  } catch (err) {
+                                    toast.error(err?.response?.data?.message || "Failed to reject resource add-on");
+                                  } finally {
+                                    setActionLoading(null);
+                                  }
+                                }}
+                                disabled={actionLoading === `${req.resourcePurchaseId}-reject`}
+                                className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-semibold gap-1 bg-red-100 text-red-700 hover:bg-red-200 transition-colors cursor-pointer"
+                              >
+                                <X className="w-3 h-3" /> Reject
+                              </button>
+                            </>
+                          )}
+                          {req.status === "active" && (
+                            <button
+                              onClick={async () => {
+                                try {
+                                  setActionLoading(`${req.resourcePurchaseId}-refund`);
+                                  await api.post(`/resources/admin/purchases/${req.resourcePurchaseId}/refund`, {
+                                    reason: "Cancelled by super admin",
+                                  });
+                                  toast.success("Resource add-on refunded / terminated");
+                                  fetchRequests();
+                                } catch (err) {
+                                  toast.error(err?.response?.data?.message || "Failed to terminate resource add-on");
+                                } finally {
+                                  setActionLoading(null);
+                                }
+                              }}
+                              disabled={actionLoading === `${req.resourcePurchaseId}-refund`}
+                              className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 transition-colors disabled:opacity-50 text-xs font-semibold gap-1 cursor-pointer"
+                            >
+                              <XCircle className="w-3 h-3" /> Terminate
+                            </button>
+                          )}
+                        </div>
+                      ) : (
                       <div className="flex flex-wrap justify-end gap-1.5">
                         {req.status === "pending" && (
                           <>
@@ -705,6 +794,7 @@ export default function AddonRequests() {
                           </>
                         )}
                       </div>
+                      )}
                     </td>
                   </tr>
                 ))

@@ -409,6 +409,31 @@ export default function Clients() {
                       {client.isOnline !== false ? 'ONLINE' : 'OFFLINE'}
                     </span>
                   </div>
+                  <div className="mt-2 flex items-center justify-center">
+                    <button
+                      type="button"
+                      title={client.isPlatformDemo ? "Marked as Platform Demo (revenue excluded). Click to mark as regular merchant." : "Click to mark as Platform Demo (exclude from revenue)"}
+                      onClick={async () => {
+                        try {
+                          const nextDemo = !client.isPlatformDemo;
+                          const res = await api.patch(`/tenants/update-tenant/${client._id}`, { isPlatformDemo: nextDemo });
+                          if (res.data.success || res.data.status === "ok") {
+                            toast.success(`${client.name} marked as ${nextDemo ? 'Platform Demo (0 revenue)' : 'Regular Merchant'}`);
+                            fetchClients();
+                          }
+                        } catch (error) {
+                          toast.error("Failed to update platform demo flag");
+                        }
+                      }}
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer ${
+                        client.isPlatformDemo
+                          ? 'bg-indigo-100 text-indigo-800 border-indigo-300 hover:bg-indigo-200'
+                          : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
+                      }`}
+                    >
+                      {client.isPlatformDemo ? 'PLATFORM DEMO' : 'Regular Store'}
+                    </button>
+                  </div>
                 </td>
 
                 {/* Subscription Plan & Status Column */}
