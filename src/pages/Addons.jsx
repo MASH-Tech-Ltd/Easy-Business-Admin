@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../utils/api';
 import { toast } from 'react-toastify';
-import { Plus, Edit2, CheckCircle, XCircle, Trash2, ShieldCheck, Zap, Mail, BarChart } from 'lucide-react';
+import { Plus, Edit2, CheckCircle, XCircle, Trash2, ShieldCheck, Zap, Mail, BarChart, Sparkles, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useGetAllAddonsQuery, useGetPredefinedAddonsQuery } from '../store/apiSlice';
 
 const DeleteButton = ({ onClick, isDeleting }) => {
@@ -49,7 +50,9 @@ export default function Addons() {
     setIsModalOpen(true);
   };
 
-  const fetchAddons = () => { refetchAddons(); };
+  const fetchAddons = () => {
+    refetchAddons();
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -114,7 +117,24 @@ export default function Addons() {
     }
   };
 
+  const handleToggleActive = async (addon) => {
+    setActionLoading(addon._id);
+    try {
+      const nextActive = !addon.isActive;
+      const res = await api.put(`/addons/${addon._id}`, { isActive: nextActive });
+      if (res.data.success || res.data.status === 'ok') {
+        toast.success(`${addon.name} is now ${nextActive ? 'visible (Active)' : 'hidden (Inactive)'} in Merchant Dashboard`);
+        fetchAddons();
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Failed to update add-on visibility');
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const getAddonIcon = (slug) => {
+    if (slug.includes('ai')) return <Sparkles className="w-8 h-8 text-indigo-600" />;
     if (slug.includes('fraud')) return <ShieldCheck className="w-8 h-8 text-blue-500" />;
     if (slug.includes('sms') || slug.includes('mail')) return <Mail className="w-8 h-8 text-emerald-500" />;
     if (slug.includes('analytic')) return <BarChart className="w-8 h-8 text-indigo-500" />;
@@ -163,6 +183,12 @@ export default function Addons() {
               Generate Default Add-ons
             </button>
           )}
+          <Link
+            to="/ai-autofill"
+            className="px-4 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2"
+          >
+            <Sparkles className="w-4 h-4" /> AI Autofill Analytics <ArrowRight className="w-4 h-4" />
+          </Link>
           <button onClick={openCreateModal} className="btn-primary flex items-center justify-center gap-2 flex-1 sm:flex-initial cursor-pointer">
             <Plus className="w-4 h-4" /> New Add-on
           </button>
@@ -207,7 +233,20 @@ export default function Addons() {
               </div>
             </div>
             
-            <div className="mt-6 flex gap-3">
+            <div className="mt-6 flex gap-2">
+              <button
+                onClick={() => handleToggleActive(addon)}
+                disabled={actionLoading === addon._id}
+                title={addon.isActive ? 'Hide from Merchant Dashboard' : 'Show in Merchant Dashboard'}
+                className={`py-2 px-3 rounded-lg transition-colors font-medium flex items-center justify-center gap-1.5 text-sm border ${
+                  addon.isActive
+                    ? 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200'
+                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'
+                } ${actionLoading === addon._id ? 'opacity-50 cursor-not-allowed' : ''}`}
+              >
+                {addon.isActive ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {addon.isActive ? 'Hide' : 'Show'}
+              </button>
               <button onClick={() => handleEdit(addon)} className="flex-1 py-2 px-3 bg-slate-100 hover:bg-blue-50 hover:text-blue-600 text-slate-700 rounded-lg transition-colors font-medium flex items-center justify-center gap-1.5 text-sm">
                 <Edit2 className="w-4 h-4" /> Edit
               </button>

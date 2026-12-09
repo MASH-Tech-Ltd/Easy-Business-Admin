@@ -307,6 +307,7 @@ export default function Sidebar({ isOpen, onClose }) {
           subItems: [
             { name: "Manage Subscriptions", path: "/packages" },
             { name: "Manage Add-ons", path: "/addons" },
+            { name: "AI Product Autofill", path: "/ai-autofill" },
           ],
         },
         {

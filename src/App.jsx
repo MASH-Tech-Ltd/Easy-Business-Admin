@@ -18,6 +18,7 @@ const FraudChecks = lazy(() => import("./pages/FraudChecks"));
 const CourierCredentials = lazy(() => import("./pages/CourierCredentials"));
 const CourierSync = lazy(() => import("./pages/CourierSync"));
 const Addons = lazy(() => import("./pages/Addons"));
+const AiAutofillAnalytics = lazy(() => import("./pages/AiAutofillAnalytics"));
 const CustomerIntelligence = lazy(() => import("./pages/CustomerIntelligence"));
 const SupportList = lazy(() => import("./pages/SupportList"));
 const SupportDetails = lazy(() => import("./pages/SupportDetails"));
@@ -78,6 +79,7 @@ function App() {
             <Route path="fraud-checks" element={<FraudChecks />} />
             <Route path="intelligence" element={<CustomerIntelligence />} />
             <Route path="addons" element={<Addons />} />
+            <Route path="ai-autofill" element={<AiAutofillAnalytics />} />
             <Route path="courier-sync" element={<CourierSync />} />
             <Route path="support" element={<SupportList />} />
             <Route path="support/:id" element={<SupportDetails />} />
