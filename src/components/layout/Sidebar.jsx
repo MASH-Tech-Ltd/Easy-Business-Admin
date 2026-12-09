@@ -27,6 +27,7 @@ import {
   BarChart2,
   HardDrive,
   RefreshCw,
+  Sparkles,
   X,
 } from "lucide-react";
 
@@ -307,7 +308,6 @@ export default function Sidebar({ isOpen, onClose }) {
           subItems: [
             { name: "Manage Subscriptions", path: "/packages" },
             { name: "Manage Add-ons", path: "/addons" },
-            { name: "AI Product Autofill", path: "/ai-autofill" },
           ],
         },
         {
@@ -355,6 +355,7 @@ export default function Sidebar({ isOpen, onClose }) {
       title: "Analytics & Resources",
       items: [
         { name: "Analytics & Tracking", path: "/analytics", icon: BarChart2 },
+        { name: "AI Product Autofill", path: "/ai-autofill", icon: Sparkles },
         { name: "Media & Storage", path: "/media-storage", icon: HardDrive },
         { name: "Cloudinary → R2", path: "/media-migration", icon: RefreshCw },
         { name: "Resource & Bandwidth", path: "/resource-analytics", icon: Activity },
