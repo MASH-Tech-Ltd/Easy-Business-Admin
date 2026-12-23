@@ -104,6 +104,8 @@ export default function GlobalSettings() {
     maintenanceMode: false,
     maxTenants: 100,
     allowRegistration: true,
+    autoDeliverEnabled: true,
+    autoDeliverAfterDays: 10,
     couriers: [
       { id: 'pathao', isActive: true, badge: 'none', message: '' },
       { id: 'steadfast', isActive: true, badge: 'none', message: '' },
@@ -248,6 +250,8 @@ export default function GlobalSettings() {
           maintenanceMode: Boolean(data.maintenanceMode),
           maxTenants: data.maxTenants ?? 100,
           allowRegistration: data.allowRegistration !== false,
+          autoDeliverEnabled: data.autoDeliverEnabled !== false,
+          autoDeliverAfterDays: data.autoDeliverAfterDays ?? 10,
           couriers: data.couriers || [
             { id: 'pathao', isActive: true, badge: 'none', message: '' },
             { id: 'steadfast', isActive: true, badge: 'none', message: '' },
@@ -1107,6 +1111,39 @@ export default function GlobalSettings() {
                     className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                   />
                   <p className="text-xs text-slate-500">Hard limit on how many separate tenants can exist on this installation.</p>
+                </div>
+
+                <div className="border-t border-slate-100 pt-6 space-y-4">
+                  <div className="flex items-center justify-between p-4 border border-slate-200 rounded-xl bg-slate-50">
+                    <div>
+                      <h3 className="font-semibold text-slate-800">Auto-Deliver Confirmed Orders</h3>
+                      <p className="text-sm text-slate-500">Automatically mark confirmed orders as delivered after the configured number of days for all merchants.</p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="sr-only peer"
+                        checked={formData.autoDeliverEnabled}
+                        onChange={(e) => setFormData({...formData, autoDeliverEnabled: e.target.checked})}
+                      />
+                      <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                  </div>
+
+                  {formData.autoDeliverEnabled && (
+                    <div className="space-y-2 max-w-md">
+                      <label className="text-sm font-medium text-slate-700">Auto-Deliver After (Days)</label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={365}
+                        value={formData.autoDeliverAfterDays}
+                        onChange={(e) => setFormData({...formData, autoDeliverAfterDays: Math.max(1, Number(e.target.value) || 1)})}
+                        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                      />
+                      <p className="text-xs text-slate-500">Orders remaining in Confirmed status beyond this many days will automatically switch to Delivered.</p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
