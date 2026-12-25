@@ -27,6 +27,9 @@ import {
   Monitor,
   Smartphone,
   Clock,
+  Eye,
+  Ban,
+  CheckCircle2,
 } from "lucide-react";
 import { OrdersModal, CustomersModal, LeadsModal } from "../components/clientDetails";
 import ConfirmModal from "../components/ConfirmModal";
@@ -87,6 +90,7 @@ export default function Clients() {
     useState(false);
   const [isDeletingProducts, setIsDeletingProducts] = useState(false);
   const [activeClient, setActiveClient] = useState(null);
+  const [deviceModalClient, setDeviceModalClient] = useState(null);
   const [confirmState, setConfirmState] = useState({
     isOpen: false,
     title: "",
@@ -443,26 +447,48 @@ export default function Clients() {
                     (() => {
                       const dev = parseDeviceLabel(client.lastLoginDevice);
                       const DevIcon = dev.isMobile ? Smartphone : Monitor;
+                      const devicesCount = Array.isArray(client.loginDevices) ? client.loginDevices.length : 0;
+                      const hasBanned = Array.isArray(client.loginDevices) && client.loginDevices.some((d) => d.isBanned);
                       return (
-                        <div className="flex flex-col gap-1 min-w-[160px]" title={client.lastLoginDevice || ""}>
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
-                            <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            {new Date(client.lastLoginAt).toLocaleString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                              hour: "numeric",
-                              minute: "2-digit",
-                            })}
-                          </span>
+                        <div className="flex flex-col gap-1 min-w-[175px]" title={client.lastLoginDevice || ""}>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                              <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              {new Date(client.lastLoginAt).toLocaleString("en-US", {
+                                month: "short",
+                                day: "numeric",
+                                hour: "numeric",
+                                minute: "2-digit",
+                              })}
+                            </span>
+                            {hasBanned && (
+                              <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-rose-50 text-rose-700 border border-rose-200">
+                                Banned
+                              </span>
+                            )}
+                          </div>
                           <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
                             <DevIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                             <span className="truncate max-w-[150px]">{dev.label}</span>
                           </span>
-                          {client.lastLoginIp && (
-                            <span className="text-[10px] font-mono text-slate-400">
-                              IP: {client.lastLoginIp}
-                            </span>
-                          )}
+                          <div className="flex items-center justify-between gap-2">
+                            {client.lastLoginIp ? (
+                              <span className="text-[10px] font-mono text-slate-400">
+                                IP: {client.lastLoginIp}
+                              </span>
+                            ) : (
+                              <span />
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setDeviceModalClient(client)}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-md transition-colors cursor-pointer"
+                              title="View all login devices & ban options"
+                            >
+                              <Eye className="w-3 h-3 text-slate-500" />
+                              <span>{devicesCount > 0 ? `Devices (${devicesCount})` : "Details"}</span>
+                            </button>
+                          </div>
                         </div>
                       );
                     })()
@@ -1083,6 +1109,35 @@ export default function Clients() {
                               </p>
                             </div>
                           </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-2.5 pt-2.5 border-t border-slate-100">
+                            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 min-w-0">
+                              <p className="text-[10px] font-semibold text-slate-500 uppercase">Pending Amount</p>
+                              <p className="text-sm font-bold text-slate-900 tabular-nums mt-0.5 break-words">
+                                ৳{Number(activeMetrics.advancedAnalytics.pendingAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </p>
+                              <p className="text-[10px] text-slate-500 mt-0.5">
+                                {activeMetrics.advancedAnalytics.pipeline?.pending || 0} orders
+                              </p>
+                            </div>
+                            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 min-w-0">
+                              <p className="text-[10px] font-semibold text-slate-500 uppercase">Cancelled Amount</p>
+                              <p className="text-sm font-bold text-rose-600 tabular-nums mt-0.5 break-words">
+                                ৳{Number(activeMetrics.advancedAnalytics.cancelledAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </p>
+                              <p className="text-[10px] text-slate-500 mt-0.5">
+                                {activeMetrics.advancedAnalytics.pipeline?.cancelled || 0} orders
+                              </p>
+                            </div>
+                            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 min-w-0">
+                              <p className="text-[10px] font-semibold text-slate-500 uppercase">Returned Amount</p>
+                              <p className="text-sm font-bold text-slate-900 tabular-nums mt-0.5 break-words">
+                                ৳{Number(activeMetrics.advancedAnalytics.returnedAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </p>
+                              <p className="text-[10px] text-slate-500 mt-0.5">
+                                {activeMetrics.advancedAnalytics.pipeline?.returned || 0} orders
+                              </p>
+                            </div>
+                          </div>
                         </div>
 
                         {/* Order Pipeline */}
@@ -1488,6 +1543,215 @@ export default function Clients() {
       {activeClient && detailsView === "orders" && (<OrdersModal tenantId={activeClient._id} storeName={activeClient.name} onClose={() => setDetailsView(null)} />)}
       {activeClient && detailsView === "customers" && (<CustomersModal tenantId={activeClient._id} storeName={activeClient.name} onClose={() => setDetailsView(null)} />)}
       {activeClient && detailsView === "leads" && (<LeadsModal tenantId={activeClient._id} storeName={activeClient.name} onClose={() => setDetailsView(null)} />)}
+
+      {/* Login & Device Details Modal */}
+      {deviceModalClient && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-3 sm:p-4 overflow-hidden">
+          <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[88vh] shadow-2xl flex flex-col border border-slate-200 overflow-hidden">
+            <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 shrink-0">
+              <div className="min-w-0">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 truncate">
+                  Login &amp; Device Details
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5 truncate">
+                  {deviceModalClient.name} ({deviceModalClient.ownerId?.email || "N/A"})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeviceModalClient(null)}
+                className="p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-slate-600 cursor-pointer shrink-0 ml-3"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-6 flex-1 min-h-0 overflow-y-auto space-y-3">
+              {(() => {
+                const rawList = Array.isArray(deviceModalClient.loginDevices) && deviceModalClient.loginDevices.length > 0
+                  ? [...deviceModalClient.loginDevices].sort(
+                      (a, b) => new Date(b.lastLoginAt || 0).getTime() - new Date(a.lastLoginAt || 0).getTime()
+                    )
+                  : deviceModalClient.lastLoginAt
+                  ? [
+                      {
+                        deviceKey: null,
+                        userAgent: deviceModalClient.lastLoginDevice || "Unknown",
+                        ipAddress: deviceModalClient.lastLoginIp || "",
+                        lastLoginAt: deviceModalClient.lastLoginAt,
+                        isBanned: false,
+                      },
+                    ]
+                  : [];
+
+                if (rawList.length === 0) {
+                  return (
+                    <div className="py-10 text-center text-sm text-slate-400">
+                      No login devices recorded yet for this merchant.
+                    </div>
+                  );
+                }
+
+                return rawList.map((dev, idx) => {
+                  const parsed = parseDeviceLabel(dev.userAgent);
+                  const DevIcon = parsed.isMobile ? Smartphone : Monitor;
+                  const browserLabel = dev.browser && dev.os ? `${dev.browser} · ${dev.os}` : parsed.label;
+                  return (
+                    <div
+                      key={dev.deviceKey || idx}
+                      className={`p-4 rounded-xl border space-y-2.5 ${
+                        dev.isBanned ? "bg-rose-50/40 border-rose-200" : "bg-slate-50/60 border-slate-200"
+                      }`}
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                            <DevIcon className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-sm font-semibold text-slate-900">{browserLabel}</span>
+                              {dev.deviceType && (
+                                <span className="px-2 py-0.5 text-[10px] font-semibold bg-white border border-slate-200 text-slate-600 rounded-md">
+                                  {dev.deviceType}
+                                </span>
+                              )}
+                              {dev.isBanned ? (
+                                <span className="px-2 py-0.5 text-[10px] font-bold uppercase bg-rose-100 text-rose-700 border border-rose-200 rounded-md">
+                                  Banned
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 text-[10px] font-semibold bg-white text-slate-600 border border-slate-200 rounded-md">
+                                  Active
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              Last Login:{" "}
+                              {dev.lastLoginAt
+                                ? new Date(dev.lastLoginAt).toLocaleString("en-US", {
+                                    month: "short",
+                                    day: "numeric",
+                                    year: "numeric",
+                                    hour: "numeric",
+                                    minute: "2-digit",
+                                  })
+                                : "N/A"}
+                              {dev.ipAddress ? ` · IP: ${dev.ipAddress}` : ""}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          {dev.deviceKey && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const nextBan = !dev.isBanned;
+                                setConfirmState({
+                                  isOpen: true,
+                                  title: nextBan ? "Ban This Device?" : "Unban This Device?",
+                                  message: nextBan
+                                    ? `Ban "${browserLabel}" (${dev.ipAddress || "unknown IP"}) from logging into "${deviceModalClient.name}"? Active sessions will be revoked.`
+                                    : `Restore login access for "${browserLabel}" on "${deviceModalClient.name}"?`,
+                                  confirmText: nextBan ? "Ban Device" : "Unban Device",
+                                  variant: nextBan ? "danger" : "info",
+                                  isLoading: false,
+                                  onConfirm: async () => {
+                                    setConfirmState((prev) => ({ ...prev, isLoading: true }));
+                                    try {
+                                      const res = await api.patch(`/tenants/${deviceModalClient._id}/device-ban`, {
+                                        deviceKey: dev.deviceKey,
+                                        ban: nextBan,
+                                        reason: nextBan ? "Banned by platform admin" : undefined,
+                                      });
+                                      if (res.data?.success) {
+                                        toast.success(nextBan ? "Device banned successfully" : "Device unbanned successfully");
+                                        setDeviceModalClient((prev) =>
+                                          prev ? { ...prev, loginDevices: res.data.data || [] } : prev
+                                        );
+                                        fetchClients();
+                                      }
+                                    } catch (err) {
+                                      toast.error(err.response?.data?.message || "Failed to update device ban status");
+                                    } finally {
+                                      setConfirmState((prev) => ({ ...prev, isOpen: false, isLoading: false }));
+                                    }
+                                  },
+                                });
+                              }}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                                dev.isBanned
+                                  ? "bg-white hover:bg-slate-50 text-slate-700 border-slate-200"
+                                  : "bg-white hover:bg-rose-50 text-rose-600 border-slate-200 hover:border-rose-200"
+                              }`}
+                            >
+                              {dev.isBanned ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Ban className="w-3.5 h-3.5" />}
+                              <span>{dev.isBanned ? "Unban Device" : "Ban Device"}</span>
+                            </button>
+                          )}
+                          {dev.ipAddress && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setConfirmState({
+                                  isOpen: true,
+                                  title: "Block IP Address?",
+                                  message: `Block IP "${dev.ipAddress}" across the entire platform?`,
+                                  confirmText: "Block IP",
+                                  variant: "danger",
+                                  isLoading: false,
+                                  onConfirm: async () => {
+                                    setConfirmState((prev) => ({ ...prev, isLoading: true }));
+                                    try {
+                                      await api.post("/system/security/blocked-ips", {
+                                        ipAddress: dev.ipAddress,
+                                        reason: `Blocked from shop ${deviceModalClient.name}`,
+                                      });
+                                      toast.success(`IP ${dev.ipAddress} blocked successfully`);
+                                    } catch (err) {
+                                      toast.error(err.response?.data?.message || "Failed to block IP");
+                                    } finally {
+                                      setConfirmState((prev) => ({ ...prev, isOpen: false, isLoading: false }));
+                                    }
+                                  },
+                                });
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
+                            >
+                              Block IP
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="bg-white p-2.5 rounded-lg border border-slate-200/80 text-[11px] font-mono text-slate-500 break-all">
+                        <span className="font-sans font-semibold text-slate-600 mr-1.5">User-Agent:</span>
+                        {dev.userAgent || "Unknown"}
+                        {dev.deviceKey && (
+                          <span className="block mt-1 text-[10px] text-slate-400">
+                            Device ID: {dev.deviceKey}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                });
+              })()}
+            </div>
+
+            <div className="px-4 sm:px-6 py-3.5 border-t border-slate-100 bg-slate-50/70 flex justify-end shrink-0">
+              <button
+                type="button"
+                onClick={() => setDeviceModalClient(null)}
+                className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-sm font-medium cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <ConfirmModal
         isOpen={confirmState.isOpen}
