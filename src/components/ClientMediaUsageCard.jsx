@@ -44,19 +44,19 @@ export default function ClientMediaUsageCard({ tenantId }) {
     ? 'bg-red-500'
     : pct >= 85
       ? 'bg-amber-500'
-      : 'bg-indigo-600';
+      : 'bg-slate-600';
 
   return (
     <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-2.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <HardDrive className="w-3.5 h-3.5 text-indigo-600" />
+          <HardDrive className="w-3.5 h-3.5 text-slate-600" />
           <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
             Media &amp; Image Storage
           </p>
         </div>
         {quota && quota.totalLimitBytes > 0 && (
-          <span className="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">
+          <span className="text-[11px] font-bold text-slate-700 bg-slate-50 px-2 py-0.5 rounded-full">
             {formatBytes(quota.usedBytes)} / {formatBytes(quota.totalLimitBytes)} ({pct}%)
           </span>
         )}

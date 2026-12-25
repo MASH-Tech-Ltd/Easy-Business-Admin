@@ -479,7 +479,7 @@ const Billing = () => {
         <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
           <div className="flex justify-between mb-2">
             <h3 className="font-semibold text-slate-600">Total Merchants</h3>
-            <CreditCard className="w-5 h-5 text-indigo-500" />
+            <CreditCard className="w-5 h-5 text-slate-500" />
           </div>
           <p className="text-4xl font-bold text-slate-800">
             {billingData?.totalMerchants || "0"}
@@ -496,7 +496,7 @@ const Billing = () => {
             {billingData?.activeSubscriptions || "0"}
           </p>
         </div>
-        <div className="bg-white rounded-xl border border-amber-200 bg-amber-50/50 p-4 shadow-sm relative overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-10">
             <Clock className="w-24 h-24 text-amber-500" />
           </div>
@@ -563,7 +563,7 @@ const Billing = () => {
               </div>
               <div className="flex flex-col">
                 <span className="text-slate-400 font-medium">Monthly MRR</span>
-                <span className="text-indigo-600 font-bold">
+                <span className="text-slate-600 font-bold">
                   ৳{billingData?.mrr?.toLocaleString() || "0"}
                 </span>
               </div>
@@ -649,7 +649,7 @@ const Billing = () => {
             <button
               type="button"
               onClick={() => setShowPdfModal(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white rounded-lg text-xs font-bold shadow-sm transition-all shrink-0 active:scale-98"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold transition-colors shrink-0"
               title="Download Revenue PDF Report"
             >
               <FileText className="w-3.5 h-3.5 text-white" />
@@ -823,7 +823,7 @@ const Billing = () => {
                                 sub.status === "pending"
                                   ? "bg-amber-50 text-amber-600 border-amber-200"
                                   : isQueued
-                                    ? "bg-purple-50 text-[#5022C3] border-purple-200"
+                                    ? "bg-slate-50 text-[#5022C3] border-slate-200"
                                     : sub.status === "active"
                                       ? "bg-green-50 text-green-600 border-green-200"
                                       : "bg-slate-100 text-slate-500 border-slate-200"
@@ -847,7 +847,7 @@ const Billing = () => {
                               {isQueued ? "Renewed (Queued)" : sub.status.charAt(0).toUpperCase() + sub.status.slice(1)}
                             </span>
                             {isQueued && (
-                              <span className={`text-[10px] font-semibold pl-1 ${hasRunningActive ? "text-purple-600" : "text-amber-600"}`}>
+                              <span className={`text-[10px] font-semibold pl-1 ${hasRunningActive ? "text-slate-600" : "text-amber-600"}`}>
                                 {hasRunningActive ? "Starts after current plan" : "Current plan inactive / gap"}
                               </span>
                             )}
@@ -1051,7 +1051,7 @@ const Billing = () => {
       </div>
 
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40  p-4">
           <div className="bg-white rounded-2xl w-full max-w-sm shadow-xl overflow-hidden p-6 text-center transform transition-all">
             <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <AlertCircle className="w-8 h-8 text-red-500" />
@@ -1086,7 +1086,7 @@ const Billing = () => {
       )}
 
       {editingSub && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40  p-4">
           <div className="bg-white rounded-2xl w-full max-w-md shadow-xl overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
               <h3 className="font-bold text-slate-800">Manage Subscription</h3>
@@ -1304,7 +1304,7 @@ const Billing = () => {
 
                 <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 flex flex-col">
                   <span className="text-xs font-semibold text-slate-500">Monthly MRR</span>
-                  <span className="text-xl font-black text-indigo-600 mt-1">
+                  <span className="text-xl font-black text-slate-600 mt-1">
                     ৳{(billingData?.mrr || 0).toLocaleString()}
                   </span>
                   <span className="text-[10px] text-slate-400 mt-0.5">Recurring income from active subscribers</span>
@@ -1363,7 +1363,7 @@ const Billing = () => {
       {showPdfModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in">
           <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-100">
-            <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-red-50 to-rose-50">
+            <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-red-50/70">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-red-100 text-red-700 flex items-center justify-center font-bold text-sm">
                   <FileText className="w-4 h-4" />
@@ -1545,7 +1545,7 @@ const Billing = () => {
                 type="button"
                 onClick={handleDownloadPdf}
                 disabled={generatingPdf}
-                className="px-4 py-2 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-2 disabled:opacity-50"
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-2 disabled:opacity-50"
               >
                 {generatingPdf ? (
                   <>
@@ -1613,7 +1613,7 @@ const Billing = () => {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
             <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden border border-slate-100 animate-in fade-in zoom-in-95 duration-150">
               {/* Modal Header */}
-              <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-blue-50/50 via-indigo-50/30 to-white">
+              <div className="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
                     <Send className="w-5 h-5 -rotate-12 translate-x-0.5" />
@@ -1727,7 +1727,7 @@ const Billing = () => {
                       <span className="text-slate-400 block text-[10px] uppercase font-bold">
                         Package / Plan
                       </span>
-                      <span className="font-bold text-indigo-700 text-sm block">
+                      <span className="font-bold text-slate-700 text-sm block">
                         {planName}
                       </span>
                       <span className="text-slate-500 text-[11px] capitalize">
@@ -1827,7 +1827,7 @@ const Billing = () => {
                   type="button"
                   onClick={handleSendManualExpiryWarning}
                   disabled={sendingManualWarning}
-                  className="px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg text-xs font-bold transition-all shadow-md shadow-blue-500/20 flex items-center gap-2 disabled:opacity-50 cursor-pointer active:scale-98"
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   {sendingManualWarning ? (
                     <>

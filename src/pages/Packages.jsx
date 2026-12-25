@@ -449,7 +449,7 @@ export default function Packages() {
             className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-xl relative overflow-hidden group hover:-translate-y-1 transition-all duration-300 flex flex-col"
           >
             <div
-              className={`absolute top-0 left-0 right-0 h-1.5 ${pkg.billingCycle === "yearly" ? "bg-gradient-to-r from-purple-500 to-indigo-500" : "bg-gradient-to-r from-blue-500 to-cyan-500"}`}
+              className={`absolute top-0 left-0 right-0 h-1 ${pkg.billingCycle === "yearly" ? "bg-slate-800" : "bg-blue-600"}`}
             ></div>
 
             <div className="absolute top-5 right-5 flex items-center gap-2">
@@ -459,7 +459,7 @@ export default function Packages() {
                 </span>
               )}
               {pkg.isPopular && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-600 border border-purple-200">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-50 text-slate-600 border border-slate-200">
                   <Star className="w-3.5 h-3.5 fill-current" /> Popular
                 </span>
               )}
@@ -476,7 +476,7 @@ export default function Packages() {
 
             <div className="mb-2 mt-2 inline-block">
               <span
-                className={`text-xs font-bold uppercase tracking-wider ${pkg.billingCycle === "yearly" ? "text-purple-600" : "text-blue-600"}`}
+                className={`text-xs font-bold uppercase tracking-wider ${pkg.billingCycle === "yearly" ? "text-slate-600" : "text-blue-600"}`}
               >
                 {pkg.billingCycle} Billing
               </span>
@@ -558,12 +558,12 @@ export default function Packages() {
       )}
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center z-50 p-4 sm:p-6 overflow-y-auto">
+        <div className="fixed inset-0 bg-slate-900/60  flex items-center justify-center z-50 p-4 sm:p-6 overflow-y-auto">
           <div className="bg-white rounded-3xl w-full max-w-3xl shadow-2xl border border-slate-100 flex flex-col max-h-[92vh] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
-            <div className="px-6 sm:px-8 py-5 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-blue-50/40 flex items-center justify-between gap-4 shrink-0">
+            <div className="px-6 sm:px-8 py-5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-4 shrink-0">
               <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                <div className="w-11 h-11 rounded-xl bg-slate-900 flex items-center justify-center text-white">
                   <PackageIcon className="w-5 h-5" />
                 </div>
                 <div>
@@ -744,7 +744,7 @@ export default function Packages() {
               </div>
 
               {/* Section 3: Monthly Free Automation Quotas */}
-              <div className="bg-gradient-to-br from-blue-50/70 via-indigo-50/40 to-slate-50 border border-blue-100 rounded-2xl p-5 space-y-4">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div className="flex items-center gap-2">
                     <div className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs">
@@ -821,7 +821,7 @@ export default function Packages() {
               {/* Section 4: Visibility & Promotion Badges */}
               <div className="space-y-3">
                 <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-                  <Sliders className="w-4 h-4 text-purple-600" />
+                  <Sliders className="w-4 h-4 text-slate-600" />
                   <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
                     4. Status & Promotion Badges
                   </h4>
@@ -1080,7 +1080,7 @@ export default function Packages() {
       )}
 
       {deleteConfirmId && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-slate-900/50  flex items-center justify-center z-50">
           <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl transform transition-all text-center">
             <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-rose-100 mb-4">
               <Trash2 className="h-6 w-6 text-rose-600" />

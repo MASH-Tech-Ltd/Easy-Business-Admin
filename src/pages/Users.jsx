@@ -1,31 +1,81 @@
 import { useState, useMemo } from "react";
+import { useDispatch } from "react-redux";
 import api from "../utils/api";
 import { toast } from "react-toastify";
-import { Eye, Shield, Search, X, ChevronLeft, ChevronRight, Filter } from "lucide-react";
-import { useGetAllUsersQuery } from "../store/apiSlice";
+import { Eye, Shield, Search, X, ChevronLeft, ChevronRight, Filter, Trash2, RefreshCw, Users as UsersIcon, Store, UserCheck } from "lucide-react";
+import { adminApi, useGetAllUsersQuery } from "../store/apiSlice";
 
 export default function Users() {
-  const { data: usersRes, isLoading: loading } = useGetAllUsersQuery();
+  const dispatch = useDispatch();
+  const { data: usersRes, isLoading: loading, refetch } = useGetAllUsersQuery();
   const users = usersRes?.data || [];
 
   const [activeUser, setActiveUser] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeletingUser, setIsDeletingUser] = useState(false);
 
   // Search & Pagination State
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
+  const [sortOrder, setSortOrder] = useState("desc");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+
+  const fetchUsers = () => {
+    dispatch(adminApi.util.invalidateTags(["Users", "Clients", "DashboardStats"]));
+    refetch();
+  };
 
   const openViewModal = (user) => {
     setActiveUser(user);
     setIsModalOpen(true);
   };
 
+  const openDeleteModal = (user) => {
+    setUserToDelete(user);
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleDeleteUser = async () => {
+    if (!userToDelete?._id) return;
+    const tenantId =
+      typeof userToDelete.tenantId === "object"
+        ? userToDelete.tenantId?._id
+        : userToDelete.tenantId;
+
+    try {
+      setIsDeletingUser(true);
+      const res = tenantId
+        ? await api.delete(`/tenants/delete-tenant/${tenantId}`)
+        : await api.delete(`/users/${userToDelete._id}`);
+
+      if (res.data?.success || res.data?.status === "ok" || res.status === 200) {
+        toast.success(
+          tenantId
+            ? "User and associated shop deleted successfully"
+            : "User deleted successfully"
+        );
+        setIsDeleteModalOpen(false);
+        setUserToDelete(null);
+        if (activeUser?._id === userToDelete._id) {
+          setIsModalOpen(false);
+          setActiveUser(null);
+        }
+        fetchUsers();
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to delete user");
+    } finally {
+      setIsDeletingUser(false);
+    }
+  };
+
   // Filtered & Paginated Users
   const filteredUsers = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    return users.filter((u) => {
+    const list = users.filter((u) => {
       const matchSearch =
         !q ||
         (u.name && u.name.toLowerCase().includes(q)) ||
@@ -35,7 +85,12 @@ export default function Users() {
       const matchRole = roleFilter === "all" || u.role === roleFilter;
       return matchSearch && matchRole;
     });
-  }, [users, searchQuery, roleFilter]);
+    return [...list].sort((a, b) => {
+      const da = new Date(a.createdAt || 0).getTime();
+      const db = new Date(b.createdAt || 0).getTime();
+      return sortOrder === "asc" ? da - db : db - da;
+    });
+  }, [users, searchQuery, roleFilter, sortOrder]);
 
   const totalUsers = filteredUsers.length;
   const totalPages = Math.ceil(totalUsers / pageSize) || 1;
@@ -46,44 +101,97 @@ export default function Users() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800">Merchant Users</h2>
-          <p className="text-slate-500 mt-1">
-            Manage all tenant administrators and their profiles.
-          </p>
+      <div>
+        <h2 className="text-2xl font-bold text-slate-800">Users</h2>
+        <p className="text-slate-500 mt-1">
+          Manage all platform users, shop owners, and their profiles.
+        </p>
+      </div>
+
+      {/* Stats Overview */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {[
+          {
+            label: "Total Users",
+            value: users.length,
+            icon: UsersIcon,
+          },
+          {
+            label: "Shop Owners",
+            value: users.filter((u) => u.role === "tenant_admin").length,
+            icon: Store,
+          },
+          {
+            label: "Affiliate Partners",
+            value: users.filter((u) => u.role === "affiliate_partner").length,
+            icon: UserCheck,
+          },
+          {
+            label: "Super Admins",
+            value: users.filter((u) => u.role === "super_admin").length,
+            icon: Shield,
+          },
+        ].map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={stat.label}
+              className="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-4 flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">{stat.label}</p>
+                <p className="text-lg sm:text-2xl font-bold text-slate-900 tabular-nums mt-0.5">{stat.value}</p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center shrink-0">
+                <Icon className="w-4 h-4" />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-4 justify-between items-stretch sm:items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+        <div className="relative w-full sm:w-80 md:w-96">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Search users by name, email, or phone..."
+            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-sm"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setPage(1);
+            }}
+          />
         </div>
-
-        {/* Search & Filter Bar */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search user, email, phone..."
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setPage(1);
-              }}
-              className="pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 w-full"
-            />
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-slate-400" />
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full sm:w-auto">
+          <div className="flex-1 sm:flex-initial flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+            <Filter className="w-4 h-4 text-slate-500" />
             <select
+              className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none cursor-pointer w-full"
               value={roleFilter}
               onChange={(e) => {
                 setRoleFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 border border-slate-200 rounded-xl text-xs sm:text-sm bg-white text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="all">All Roles</option>
               <option value="tenant_admin">Tenant Admin</option>
               <option value="affiliate_partner">Affiliate Partner</option>
               <option value="super_admin">Super Admin</option>
+            </select>
+          </div>
+          <div className="flex-1 sm:flex-initial flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+            <select
+              className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none cursor-pointer w-full"
+              value={sortOrder}
+              onChange={(e) => {
+                setSortOrder(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="desc">Descending</option>
+              <option value="asc">Ascending</option>
             </select>
           </div>
         </div>
@@ -146,7 +254,7 @@ export default function Users() {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="px-2.5 py-1 bg-purple-50 text-purple-700 border border-purple-200/70 rounded-full text-[11px] font-bold uppercase tracking-wider">
+                      <span className="px-2.5 py-1 bg-slate-50 text-slate-700 border border-slate-200/70 rounded-full text-[11px] font-bold uppercase tracking-wider">
                         {(user.role || "").replace("_", " ")}
                       </span>
                     </td>
@@ -157,13 +265,24 @@ export default function Users() {
                       {user.address || "N/A"}
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <button
-                        onClick={() => openViewModal(user)}
-                        className="px-3 py-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors inline-flex items-center gap-1.5 text-xs font-semibold"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>View</span>
-                      </button>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => openViewModal(user)}
+                          className="px-3 py-1.5 text-slate-700 hover:bg-slate-100 rounded-lg transition-colors inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>View</span>
+                        </button>
+                        <button
+                          type="button"
+                          title={user.tenantId ? "Delete User & Shop" : "Delete User"}
+                          onClick={() => openDeleteModal(user)}
+                          className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -227,7 +346,7 @@ export default function Users() {
       </div>
 
       {isModalOpen && activeUser && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-slate-900/50  flex items-center justify-center z-50">
           <div className="bg-white rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden flex flex-col">
             <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
               <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -320,40 +439,40 @@ export default function Users() {
                 </div>
 
                 {activeUser.tenantId && (
-                  <div className="bg-purple-50 p-4 rounded-xl border border-purple-100 mt-4">
-                    <p className="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2">
+                  <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 mt-4">
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
                       Store (Tenant) Details
                     </p>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-xs text-purple-400">Store Name</p>
-                        <p className="text-purple-900 font-bold">
+                        <p className="text-xs text-slate-400">Store Name</p>
+                        <p className="text-slate-900 font-bold">
                           {activeUser.tenantId.name}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-purple-400">Store Domain</p>
-                        <p className="text-purple-900 font-bold">
+                        <p className="text-xs text-slate-400">Store Domain</p>
+                        <p className="text-slate-900 font-bold">
                           {activeUser.tenantId.domain ||
                             `${activeUser.tenantId.slug}.localhost:3000`}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-purple-400">Database</p>
-                        <p className="text-purple-900 font-bold">
+                        <p className="text-xs text-slate-400">Database</p>
+                        <p className="text-slate-900 font-bold">
                           {activeUser.tenantId.databaseName}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-purple-400">Status</p>
-                        <p className="text-purple-900 font-bold capitalize">
+                        <p className="text-xs text-slate-400">Status</p>
+                        <p className="text-slate-900 font-bold capitalize">
                           {activeUser.tenantId.status}
                         </p>
                       </div>
-                      <div className="col-span-2 pt-2 border-t border-purple-200/70 flex items-center justify-between">
+                      <div className="col-span-2 pt-2 border-t border-slate-200/70 flex items-center justify-between">
                         <div>
-                          <p className="text-xs text-purple-400">Billing Type</p>
-                          <p className="text-purple-900 font-bold text-xs">
+                          <p className="text-xs text-slate-400">Billing Type</p>
+                          <p className="text-slate-900 font-bold text-xs">
                             {activeUser.tenantId.isPlatformDemo
                               ? "Platform Demo (Excluded from Revenue)"
                               : "Regular Merchant"}
@@ -391,8 +510,8 @@ export default function Users() {
                           }}
                           className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-colors ${
                             activeUser.tenantId.isPlatformDemo
-                              ? "bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-700"
-                              : "bg-white text-purple-700 border-purple-300 hover:bg-purple-100"
+                              ? "bg-slate-600 text-white border-slate-600 hover:bg-slate-700"
+                              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
                           }`}
                         >
                           {activeUser.tenantId.isPlatformDemo
@@ -412,6 +531,55 @@ export default function Users() {
                 className="px-6 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg font-medium transition-colors"
               >
                 Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isDeleteModalOpen && userToDelete && (
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl text-center">
+            <div className="w-14 h-14 bg-red-50 border border-red-200 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <h3 className="text-lg font-bold text-slate-800 mb-2">
+              {userToDelete.tenantId ? "Delete User & Shop?" : "Delete User?"}
+            </h3>
+            <p className="text-slate-500 text-sm mb-6">
+              Are you sure you want to delete{" "}
+              <span className="font-bold text-slate-700">
+                {userToDelete.name || userToDelete.email}
+              </span>
+              ?{" "}
+              {userToDelete.tenantId
+                ? "This action is permanent and will delete the user, their shop/store, and all products, orders, categories, and settings associated with this merchant."
+                : "This action is permanent and will delete this user account and all associated data."}
+            </p>
+
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => !isDeletingUser && setIsDeleteModalOpen(false)}
+                disabled={isDeletingUser}
+                className="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors font-medium text-sm disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteUser}
+                disabled={isDeletingUser}
+                className="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white transition-all font-medium text-sm flex items-center justify-center gap-2 disabled:opacity-60"
+              >
+                {isDeletingUser ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Deleting...</span>
+                  </>
+                ) : (
+                  <span>{userToDelete.tenantId ? "Delete User & Shop" : "Delete User"}</span>
+                )}
               </button>
             </div>
           </div>

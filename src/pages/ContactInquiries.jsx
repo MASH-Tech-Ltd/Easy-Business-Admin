@@ -433,7 +433,7 @@ export default function ContactInquiries() {
       <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-[#5022C3]">
+            <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-[#5022C3]">
               <Users className="w-5 h-5" />
             </div>
             <div>
@@ -478,7 +478,7 @@ export default function ContactInquiries() {
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Total Leads
             </span>
-            <div className="p-2 bg-purple-50 rounded-lg text-[#5022C3]">
+            <div className="p-2 bg-slate-50 rounded-lg text-[#5022C3]">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -513,17 +513,17 @@ export default function ContactInquiries() {
         </div>
 
         {/* Google Ads Leads */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200 shadow-xs flex flex-col justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-amber-700">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Google Ads
             </span>
-            <div className="p-2 bg-amber-50 rounded-lg text-amber-600">
+            <div className="p-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
               <Globe className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-2xl sm:text-3xl font-extrabold text-amber-800">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               {stats.googleLeads}
             </span>
             <p className="text-[11px] text-slate-500 mt-0.5">
@@ -535,35 +535,35 @@ export default function ContactInquiries() {
         </div>
 
         {/* Pending Action */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200/80 shadow-xs flex flex-col justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-amber-600">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Pending
             </span>
-            <div className="p-2 bg-amber-50 rounded-lg text-amber-600">
+            <div className="p-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
               <Clock className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-2xl sm:text-3xl font-extrabold text-amber-600">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               {stats.pendingLeads}
             </span>
-            <p className="text-[11px] text-amber-700 font-medium mt-0.5">Requires call / reply</p>
+            <p className="text-[11px] text-slate-500 font-medium mt-0.5">Requires call / reply</p>
           </div>
         </div>
 
         {/* Contacted */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200/80 shadow-xs flex flex-col justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-blue-600">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Contacted
             </span>
-            <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
+            <div className="p-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
               <PhoneCall className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-2xl sm:text-3xl font-extrabold text-blue-700">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               {stats.contactedLeads}
             </span>
             <p className="text-[11px] text-slate-400 mt-0.5">In follow-up</p>
@@ -571,17 +571,17 @@ export default function ContactInquiries() {
         </div>
 
         {/* Converted / Resolved */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-200/80 shadow-xs flex flex-col justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Converted
             </span>
-            <div className="p-2 bg-emerald-50 rounded-lg text-emerald-600">
+            <div className="p-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
               <CheckCircle className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <span className="text-2xl sm:text-3xl font-extrabold text-emerald-600">
+            <span className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               {stats.resolvedLeads}
             </span>
             <p className="text-[11px] text-slate-400 mt-0.5">Onboarded / Closed</p>
@@ -600,7 +600,7 @@ export default function ContactInquiries() {
               placeholder="Search name, phone, business, campaign..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-8 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200 focus:bg-white transition-all"
+              className="w-full pl-9 pr-8 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-200 focus:bg-white transition-all"
             />
             {search && (
               <button
@@ -620,7 +620,7 @@ export default function ContactInquiries() {
                 setSourceFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200 text-slate-700 font-medium"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-200 text-slate-700 font-medium"
             >
               <option value="all">All Ad Sources</option>
               <option value="facebook">Facebook Ads (Meta)</option>
@@ -637,7 +637,7 @@ export default function ContactInquiries() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200 text-slate-700 font-medium"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-200 text-slate-700 font-medium"
             >
               <option value="all">All Statuses</option>
               <option value="pending">Pending</option>
@@ -655,7 +655,7 @@ export default function ContactInquiries() {
                 setTopicFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-200 text-slate-700 font-medium"
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-200 text-slate-700 font-medium"
             >
               <option value="all">All Topics</option>
               <option value="Demo Request">Demo Request</option>
@@ -701,7 +701,7 @@ export default function ContactInquiries() {
                 <tr>
                   <td colSpan="7" className="px-6 py-16 text-center">
                     <div className="flex flex-col items-center justify-center gap-3">
-                      <div className="w-8 h-8 border-4 border-purple-200 border-t-[#5022C3] rounded-full animate-spin" />
+                      <div className="w-8 h-8 border-4 border-slate-200 border-t-[#5022C3] rounded-full animate-spin" />
                       <p className="text-slate-500 text-sm font-medium">Loading merchant leads...</p>
                     </div>
                   </td>
@@ -736,7 +736,7 @@ export default function ContactInquiries() {
                   return (
                     <tr
                       key={inquiry._id}
-                      className="hover:bg-purple-50/20 transition-colors group"
+                      className="hover:bg-slate-50/20 transition-colors group"
                     >
                       {/* Name & Contact */}
                       <td className="px-6 py-4">
@@ -744,7 +744,7 @@ export default function ContactInquiries() {
                           {leadName}
                         </div>
                         {inquiry.businessName && (
-                          <div className="text-xs font-semibold text-purple-700 mt-0.5">
+                          <div className="text-xs font-semibold text-slate-700 mt-0.5">
                             🏢 {inquiry.businessName}
                           </div>
                         )}
@@ -844,7 +844,7 @@ export default function ContactInquiries() {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => setSelectedInquiry(inquiry)}
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#5022C3] hover:bg-purple-50 transition-colors"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#5022C3] hover:bg-slate-50 transition-colors"
                             title="View Full Lead Details"
                           >
                             <Eye className="w-4 h-4" />
@@ -956,10 +956,10 @@ export default function ContactInquiries() {
             {/* Modal Body */}
             <div className="p-6 overflow-y-auto space-y-6">
               {/* Quick Contact & Action Bar */}
-              <div className="flex flex-wrap items-center gap-2.5 p-3 bg-purple-50/50 rounded-2xl border border-purple-100/60">
+              <div className="flex flex-wrap items-center gap-2.5 p-3 bg-slate-50/50 rounded-2xl border border-slate-100/60">
                 <a
                   href={`tel:${selectedInquiry.phone}`}
-                  className="px-3.5 py-2 rounded-xl bg-white text-slate-800 font-semibold text-xs border border-purple-200 hover:bg-purple-100/50 transition-colors flex items-center gap-1.5 shadow-2xs"
+                  className="px-3.5 py-2 rounded-xl bg-white text-slate-800 font-semibold text-xs border border-slate-200 hover:bg-slate-100/50 transition-colors flex items-center gap-1.5 shadow-2xs"
                 >
                   <Phone className="w-3.5 h-3.5 text-[#5022C3]" />
                   Call {selectedInquiry.phone}
@@ -1007,7 +1007,7 @@ export default function ContactInquiries() {
                   {selectedInquiry.businessName && (
                     <div>
                       <span className="text-xs text-slate-500">Business / Store:</span>
-                      <p className="text-sm font-bold text-purple-700">
+                      <p className="text-sm font-bold text-slate-700">
                         {selectedInquiry.businessName}
                       </p>
                     </div>
@@ -1106,7 +1106,7 @@ export default function ContactInquiries() {
                   placeholder="Record follow-up notes (e.g. Called merchant, scheduled walkthrough demo for tomorrow 4 PM, interested in Pro Tier)..."
                   value={adminNotes}
                   onChange={(e) => setAdminNotes(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-200 text-slate-800"
+                  className="w-full p-3 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-200 text-slate-800"
                 />
               </div>
 

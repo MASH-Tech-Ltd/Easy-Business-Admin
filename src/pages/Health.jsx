@@ -35,10 +35,10 @@ export default function Health() {
 
         <div className="bg-white rounded-2xl border border-slate-200/60 p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-            <Monitor className="w-16 h-16 text-purple-600" />
+            <Monitor className="w-16 h-16 text-slate-600" />
           </div>
           <div className="flex items-center gap-3 mb-4 text-slate-600">
-            <Monitor className="w-5 h-5 text-purple-600" />
+            <Monitor className="w-5 h-5 text-slate-600" />
             <h3 className="font-semibold text-sm">Operating System</h3>
           </div>
           <p className="text-xl font-bold text-slate-800 tracking-tight">{healthData?.os || '---'}</p>
@@ -91,10 +91,10 @@ export default function Health() {
 
         <div className="bg-white rounded-2xl border border-slate-200/60 p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group lg:col-span-2">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-            <HardDrive className="w-16 h-16 text-cyan-600" />
+            <HardDrive className="w-16 h-16 text-slate-600" />
           </div>
           <div className="flex items-center gap-3 mb-4 text-slate-600">
-            <HardDrive className="w-5 h-5 text-cyan-600" />
+            <HardDrive className="w-5 h-5 text-slate-600" />
             <h3 className="font-semibold text-sm">Server Disk Storage</h3>
           </div>
           <div className="flex items-baseline gap-2">
@@ -110,7 +110,7 @@ export default function Health() {
             <div 
               className={`h-2.5 rounded-full transition-all duration-1000 ${
                 (healthData?.disk?.percent || healthData?.diskPercent || 0) > 85 ? 'bg-red-500' : 
-                (healthData?.disk?.percent || healthData?.diskPercent || 0) > 70 ? 'bg-amber-500' : 'bg-cyan-500'
+                (healthData?.disk?.percent || healthData?.diskPercent || 0) > 70 ? 'bg-amber-500' : 'bg-slate-500'
               }`}
               style={{ width: `${healthData?.disk?.percent || healthData?.diskPercent || 0}%` }}
             ></div>
@@ -159,10 +159,10 @@ export default function Health() {
 
         <div className="bg-white rounded-2xl border border-slate-200/60 p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group lg:col-span-4">
            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-            <Code className="w-16 h-16 text-indigo-600" />
+            <Code className="w-16 h-16 text-slate-600" />
           </div>
           <div className="flex items-center gap-3 mb-4 text-slate-600">
-            <Code className="w-5 h-5 text-indigo-600" />
+            <Code className="w-5 h-5 text-slate-600" />
             <h3 className="font-semibold text-sm">Node.js Process Details</h3>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">

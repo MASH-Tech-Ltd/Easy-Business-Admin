@@ -43,7 +43,7 @@ const DATE_RANGES = [
 const CustomChartTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white/95 backdrop-blur-md px-4 py-3 rounded-xl shadow-xl border border-slate-200/90 text-xs min-w-[170px]">
+      <div className="bg-white/95  px-4 py-3 rounded-xl shadow-xl border border-slate-200/90 text-xs min-w-[170px]">
         <div className="font-extrabold text-slate-900 mb-2 pb-1.5 border-b border-slate-100 flex items-center justify-between">
           <span>{label}</span>
         </div>
@@ -410,10 +410,10 @@ export default function Analytics() {
         {/* Total Store Visits */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center">
               <Eye className="w-5 h-5" />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-purple-600 bg-purple-50 px-2 py-0.5 rounded-md">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-slate-50 px-2 py-0.5 rounded-md">
               Visits
             </span>
           </div>
@@ -426,7 +426,7 @@ export default function Analytics() {
         {/* Total Product Impressions */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center">
               <TrendingUp className="w-5 h-5" />
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">
@@ -442,10 +442,10 @@ export default function Analytics() {
         {/* Total Product Clicks */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center">
               <MousePointer className="w-5 h-5" />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-slate-50 px-2 py-0.5 rounded-md">
               Clicks
             </span>
           </div>
@@ -458,7 +458,7 @@ export default function Analytics() {
         {/* Overall Platform CTR */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center">
               <ArrowUpRight className="w-5 h-5" />
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
@@ -474,7 +474,7 @@ export default function Analytics() {
         {/* Total Active Merchants */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center">
               <Store className="w-5 h-5" />
             </div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
@@ -490,10 +490,10 @@ export default function Analytics() {
         {/* Total Products */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs relative overflow-hidden">
           <div className="flex items-center justify-between mb-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center">
               <Package className="w-5 h-5" />
             </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-600 bg-cyan-50 px-2 py-0.5 rounded-md">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 bg-slate-50 px-2 py-0.5 rounded-md">
               Catalog
             </span>
           </div>
@@ -519,8 +519,8 @@ export default function Analytics() {
             <span className="flex items-center gap-1.5 text-blue-600">
               <span className="w-3 h-3 rounded-full bg-blue-600" /> Impressions
             </span>
-            <span className="flex items-center gap-1.5 text-purple-600">
-              <span className="w-3 h-3 rounded-full bg-purple-600" /> Clicks
+            <span className="flex items-center gap-1.5 text-slate-600">
+              <span className="w-3 h-3 rounded-full bg-slate-600" /> Clicks
             </span>
             <span className="flex items-center gap-1.5 text-emerald-600">
               <span className="w-3 h-3 rounded-full bg-emerald-600" /> Store Visits
@@ -673,7 +673,7 @@ export default function Analytics() {
                     <td className="px-6 py-3.5 font-bold text-blue-600">
                       {(m.impressions || 0).toLocaleString()}
                     </td>
-                    <td className="px-6 py-3.5 font-bold text-indigo-600">
+                    <td className="px-6 py-3.5 font-bold text-slate-600">
                       {(m.clicks || 0).toLocaleString()}
                     </td>
                     <td className="px-6 py-3.5">
@@ -815,9 +815,9 @@ export default function Analytics() {
                         {(merchantDetails?.overview?.totalImpressions || selectedMerchant.impressions || 0).toLocaleString()}
                       </div>
                     </div>
-                    <div className="bg-indigo-50/60 p-3 rounded-2xl border border-indigo-100">
-                      <div className="text-xs text-indigo-600 font-semibold">Clicks</div>
-                      <div className="text-lg font-black text-indigo-900 mt-1">
+                    <div className="bg-slate-50/60 p-3 rounded-2xl border border-slate-100">
+                      <div className="text-xs text-slate-600 font-semibold">Clicks</div>
+                      <div className="text-lg font-black text-slate-900 mt-1">
                         {(merchantDetails?.overview?.totalClicks || selectedMerchant.clicks || 0).toLocaleString()}
                       </div>
                     </div>

@@ -396,7 +396,7 @@ export default function Blogs() {
       {/* Overview Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
             <FileText className="w-6 h-6" />
           </div>
           <div>
@@ -406,7 +406,7 @@ export default function Blogs() {
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div>
@@ -416,7 +416,7 @@ export default function Blogs() {
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
             <Clock className="w-6 h-6" />
           </div>
           <div>
@@ -426,7 +426,7 @@ export default function Blogs() {
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
             <Eye className="w-6 h-6" />
           </div>
           <div>
@@ -536,7 +536,7 @@ export default function Blogs() {
                   <tr key={blog._id} className="hover:bg-slate-50/50 transition-colors">
                     <td className="py-3.5 px-4 max-w-sm">
                       <div className="flex items-start gap-3">
-                        <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-[#122846] via-[#0369a1] to-[#0284c7] text-white flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+                        <div className="w-12 h-12 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
                           {blog.thumbnail ? (
                             <img src={blog.thumbnail} alt="" className="w-full h-full object-cover" />
                           ) : (

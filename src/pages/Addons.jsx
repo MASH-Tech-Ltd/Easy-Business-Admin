@@ -134,10 +134,10 @@ export default function Addons() {
   };
 
   const getAddonIcon = (slug) => {
-    if (slug.includes('ai')) return <Sparkles className="w-8 h-8 text-indigo-600" />;
+    if (slug.includes('ai')) return <Sparkles className="w-8 h-8 text-slate-600" />;
     if (slug.includes('fraud')) return <ShieldCheck className="w-8 h-8 text-blue-500" />;
     if (slug.includes('sms') || slug.includes('mail')) return <Mail className="w-8 h-8 text-emerald-500" />;
-    if (slug.includes('analytic')) return <BarChart className="w-8 h-8 text-indigo-500" />;
+    if (slug.includes('analytic')) return <BarChart className="w-8 h-8 text-slate-500" />;
     return <Zap className="w-8 h-8 text-amber-500" />;
   };
 
@@ -198,7 +198,7 @@ export default function Addons() {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8">
         {addons.map((addon) => (
           <div key={addon._id} className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm hover:shadow-xl relative overflow-hidden group hover:-translate-y-1 transition-all duration-300 flex flex-col">
-            <div className={`absolute top-0 left-0 right-0 h-1.5 ${addon.billingCycle === 'monthly' ? 'bg-gradient-to-r from-blue-500 to-cyan-500' : addon.billingCycle === 'yearly' ? 'bg-gradient-to-r from-purple-500 to-indigo-500' : 'bg-gradient-to-r from-emerald-400 to-teal-500'}`}></div>
+            <div className={`absolute top-0 left-0 right-0 h-1 ${addon.billingCycle === 'monthly' ? 'bg-blue-600' : addon.billingCycle === 'yearly' ? 'bg-slate-800' : 'bg-emerald-600'}`}></div>
             
             <div className="absolute top-5 right-5">
               {addon.isActive ? (
@@ -262,7 +262,7 @@ export default function Addons() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-slate-900/50  flex items-center justify-center z-50">
           <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl transform transition-all">
             <h3 className="text-xl font-bold text-slate-800 mb-6">{editId ? 'Edit Add-on' : 'Create New Add-on'}</h3>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -270,7 +270,7 @@ export default function Addons() {
                 <div className="mb-4">
                   <label className="block text-sm font-medium text-slate-700 mb-1">Predefined Templates</label>
                   <select 
-                    className="input-field bg-purple-50/50 border-purple-200 text-purple-900" 
+                    className="input-field bg-slate-50/50 border-slate-200 text-slate-900" 
                     onChange={handlePredefinedSelect}
                     defaultValue=""
                   >
@@ -340,7 +340,7 @@ export default function Addons() {
       )}
 
       {deleteConfirmId && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-slate-900/50  flex items-center justify-center z-50">
           <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl transform transition-all text-center">
             <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-rose-100 mb-4">
               <Trash2 className="h-6 w-6 text-rose-600" />

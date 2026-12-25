@@ -57,7 +57,7 @@ export default function Header({ onToggleSidebar }) {
               {adminUser?.email || 'superadmin@platform.com'}
             </p>
           </div>
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-md group-hover:shadow-lg transition-all group-hover:scale-105 overflow-hidden shrink-0">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-slate-900 flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-xs group-hover:bg-slate-800 transition-colors overflow-hidden shrink-0">
             {adminUser?.avatar ? (
               <img 
                 src={typeof adminUser.avatar === 'string' ? adminUser.avatar : adminUser.avatar.secure_url} 

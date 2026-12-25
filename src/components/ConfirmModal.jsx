@@ -31,14 +31,14 @@ export default function ConfirmModal({
       case 'danger':
         return {
           iconBg: 'bg-red-100 text-red-600 ring-8 ring-red-50/70',
-          confirmBtn: 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white shadow-lg shadow-red-500/20 focus:ring-red-500',
+          confirmBtn: 'bg-red-600 hover:bg-red-700 text-white shadow-xs focus:ring-red-500',
           defaultIcon: <Trash2 className="w-6 h-6" />,
           badgeColor: 'border-red-200 bg-red-50/70 text-red-700',
         };
       case 'warning':
         return {
           iconBg: 'bg-amber-100 text-amber-600 ring-8 ring-amber-50/70',
-          confirmBtn: 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-700 hover:to-yellow-700 text-white shadow-lg shadow-amber-500/20 focus:ring-amber-500',
+          confirmBtn: 'bg-amber-600 hover:bg-amber-700 text-white shadow-xs focus:ring-amber-500',
           defaultIcon: <AlertTriangle className="w-6 h-6" />,
           badgeColor: 'border-amber-200 bg-amber-50/70 text-amber-700',
         };
@@ -46,7 +46,7 @@ export default function ConfirmModal({
       default:
         return {
           iconBg: 'bg-blue-100 text-blue-600 ring-8 ring-blue-50/70',
-          confirmBtn: 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg shadow-blue-500/20 focus:ring-blue-500',
+          confirmBtn: 'bg-blue-600 hover:bg-blue-700 text-white shadow-xs focus:ring-blue-500',
           defaultIcon: <Info className="w-6 h-6" />,
           badgeColor: 'border-blue-200 bg-blue-50/70 text-blue-700',
         };
@@ -57,7 +57,7 @@ export default function ConfirmModal({
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60  animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isLoading) {
           onClose();
@@ -71,7 +71,7 @@ export default function ConfirmModal({
         aria-labelledby="confirm-modal-title"
       >
         {/* Top Decorative Banner */}
-        <div className={`h-1.5 w-full ${variant === 'danger' ? 'bg-gradient-to-r from-red-500 via-rose-500 to-amber-500' : 'bg-gradient-to-r from-blue-500 to-indigo-500'}`} />
+        <div className={`h-1 w-full ${variant === 'danger' ? 'bg-red-600' : variant === 'warning' ? 'bg-amber-500' : 'bg-blue-600'}`} />
 
         {/* Close Button */}
         <button

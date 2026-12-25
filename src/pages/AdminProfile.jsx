@@ -270,17 +270,17 @@ export default function AdminProfile() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column - Profile Card */}
         <div className="lg:col-span-1 space-y-8">
-          <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden relative group">
+          <div className="bg-white/80  rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden relative group">
             {/* Cover Banner */}
-            <div className="h-32 bg-gradient-to-r from-blue-600 to-indigo-600 relative overflow-hidden">
-              <div className="absolute inset-0 bg-white/10 backdrop-blur-sm"></div>
+            <div className="h-32 bg-slate-900 relative overflow-hidden">
+              <div className="absolute inset-0 bg-white/10 "></div>
             </div>
             
             {/* Avatar & Info */}
             <div className="px-6 pb-6 text-center relative -mt-16">
               <div className="relative inline-block group/avatar">
                 <div 
-                  className="w-32 h-32 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 flex items-center justify-center text-white font-bold text-4xl shadow-xl border-4 border-white overflow-hidden transition-transform duration-300 group-hover/avatar:scale-105 cursor-pointer"
+                  className="w-32 h-32 rounded-full bg-slate-800 flex items-center justify-center text-white font-bold text-4xl shadow-md border-4 border-white overflow-hidden transition-transform duration-300 group-hover/avatar:scale-105 cursor-pointer"
                   onClick={() => fileInputRef.current?.click()}
                 >
                   {user.avatar ? (
@@ -330,9 +330,9 @@ export default function AdminProfile() {
           </div>
 
           {/* Quick Stats/Info */}
-          <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/60 p-6">
+          <div className="bg-white/80  rounded-2xl shadow-sm border border-slate-200/60 p-6">
             <h3 className="text-sm font-semibold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <Activity className="w-4 h-4 text-indigo-500" />
+              <Activity className="w-4 h-4 text-slate-500" />
               Account Status
             </h3>
             <ul className="space-y-4">
@@ -364,7 +364,7 @@ export default function AdminProfile() {
         {/* Right Column - Personal Info & Security Settings */}
         <div className="lg:col-span-2 space-y-6">
           {/* Personal Information */}
-          <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
+          <div className="bg-white/80  rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
             <div className="p-6 border-b border-slate-100 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
                 <User className="w-5 h-5 text-blue-500" />
@@ -435,7 +435,7 @@ export default function AdminProfile() {
           </div>
 
           {/* Security Settings Section */}
-          <div className="bg-white/80 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
+          <div className="bg-white/80  rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
              <div className="p-6 border-b border-slate-100">
               <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
                 <Settings className="w-5 h-5 text-slate-500" />
@@ -517,7 +517,7 @@ export default function AdminProfile() {
 
       {/* ── Image Upload Confirm Modal ─────────────────────────────────────── */}
       {showConfirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50  animate-fade-in">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
             <h3 className="text-lg font-bold text-slate-800 mb-2">Update Profile Picture</h3>
             <p className="text-sm text-slate-500 mb-6">Are you sure you want to change your profile picture?</p>
@@ -541,7 +541,7 @@ export default function AdminProfile() {
 
       {/* ── Change Password Modal ────────────────────────────────────────────── */}
       {isChangePasswordOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50  animate-fade-in">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
             <div className="flex justify-between items-center p-6 border-b border-gray-100">
               <h2 className="text-xl font-bold text-slate-800">Change Password</h2>
@@ -644,7 +644,7 @@ export default function AdminProfile() {
 
       {/* ── 2FA Setup Modal ─────────────────────────────────────────────────── */}
       {is2FAModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60  animate-fade-in">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-slate-50/50">
               <div className="flex items-center gap-2.5">
@@ -786,7 +786,7 @@ export default function AdminProfile() {
 
       {/* ── 2FA Disable Modal ────────────────────────────────────────────────── */}
       {isDisable2FAModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60  animate-fade-in">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">

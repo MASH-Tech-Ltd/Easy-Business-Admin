@@ -169,8 +169,8 @@ export default function SupportList() {
               {stats.thisMonthCount}
             </p>
           </div>
-          <div className="p-3 bg-purple-50 rounded-lg">
-            <Calendar className="w-6 h-6 text-purple-600" />
+          <div className="p-3 bg-slate-50 rounded-lg">
+            <Calendar className="w-6 h-6 text-slate-600" />
           </div>
         </div>
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">

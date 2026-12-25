@@ -265,7 +265,7 @@ export default function AddonRequests() {
           </p>
         </div>
 
-        <div className="bg-white rounded-xl border border-amber-200 bg-amber-50/50 p-4 shadow-sm relative overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-10">
             <Clock className="w-24 h-24 text-amber-500" />
           </div>
@@ -397,7 +397,7 @@ export default function AddonRequests() {
                       <div className="font-semibold text-slate-900 flex items-center gap-1.5 flex-wrap">
                         <span>{req.tenant?.name || "Unknown Store"}</span>
                         {req.tenant?.isPlatformDemo && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                             Platform Demo
                           </span>
                         )}
@@ -418,7 +418,7 @@ export default function AddonRequests() {
                           {req.addonDetails?.name || "Unknown Add-on"}
                         </span>
                         {req.isResourceAddon && (
-                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-100 text-purple-700">
+                          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">
                             Resource • {String(req.resourceCategory || "").replace("_", " ")}
                           </span>
                         )}
@@ -852,11 +852,11 @@ export default function AddonRequests() {
 
       {/* Modern Extend Limit Modal */}
       {extendModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50  animate-fade-in">
           <div className="bg-white rounded-2xl max-w-md w-full border border-slate-100 shadow-2xl overflow-hidden p-6 space-y-5 transform transition-all scale-100">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-[#5022C3]">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-[#5022C3]">
                   <PlusCircle className="w-5 h-5" />
                 </div>
                 <div>
@@ -920,7 +920,7 @@ export default function AddonRequests() {
               </div>
 
               {/* Calculation Preview */}
-              <div className="bg-purple-50/60 rounded-xl p-3.5 border border-purple-100 text-xs text-purple-900 flex justify-between items-center">
+              <div className="bg-slate-50/60 rounded-xl p-3.5 border border-slate-100 text-xs text-slate-900 flex justify-between items-center">
                 <span>New Total Limit:</span>
                 <span className="font-bold text-sm text-[#5022C3]">
                   {extendModal.currentLimit} +{" "}
@@ -955,7 +955,7 @@ export default function AddonRequests() {
 
       {/* Modern Confirmation Dialog Modal */}
       {confirmModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50  animate-fade-in">
           <div className="bg-white rounded-2xl max-w-md w-full border border-slate-100 shadow-2xl overflow-hidden p-6 space-y-5 transform transition-all scale-100">
             <div className="flex items-start gap-4">
               <div

@@ -624,7 +624,7 @@ export default function GlobalSettings() {
       title: `Delete Demo Store (${subdomain})?`,
       message: (
         <span>
-          Are you sure you want to completely delete the demo store for <strong className="text-slate-900 font-semibold">{themeId}</strong> (<code className="font-mono font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded">{subdomain}</code>)?
+          Are you sure you want to completely delete the demo store for <strong className="text-slate-900 font-semibold">{themeId}</strong> (<code className="font-mono font-bold text-slate-600 bg-slate-50 border border-slate-100 px-1.5 py-0.5 rounded">{subdomain}</code>)?
         </span>
       ),
       details: 'All associated demo products, 15 categories, demo storefront banners, and preview links will be permanently deleted.',
@@ -686,7 +686,7 @@ export default function GlobalSettings() {
       title: 'Delete ALL 5 Demo Stores?',
       message: (
         <span>
-          Are you sure you want to delete <strong className="text-slate-900 font-semibold">ALL 5 demo stores</strong> (<code className="font-mono font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded">store1 – store5</code>)?
+          Are you sure you want to delete <strong className="text-slate-900 font-semibold">ALL 5 demo stores</strong> (<code className="font-mono font-bold text-slate-600 bg-slate-50 border border-slate-100 px-1.5 py-0.5 rounded">store1 – store5</code>)?
         </span>
       ),
       details: 'This will permanently delete 5 demo tenants, 75 categories, 2,250 demo products, and clear all live demo preview links.',
@@ -1175,16 +1175,16 @@ export default function GlobalSettings() {
                 <button
                   type="button"
                   onClick={() => setTrackingDocModal('all')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition-colors self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors self-start sm:self-auto"
                 >
-                  <BookOpen className="w-3.5 h-3.5" />
+                  <BookOpen className="w-3.5 h-3.5 text-slate-500" />
                   Complete Setup Documentation
                 </button>
               </div>
-              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-3">
-                <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                <div className="text-xs text-amber-900 leading-relaxed">
-                  <strong className="font-semibold">STRICT PLATFORM SCOPE:</strong> Tracking IDs configured here apply <strong>ONLY</strong> to central SaaS platform public landing pages. Platform tracking credentials will <strong>NEVER</strong> appear or fire on merchant storefronts.
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-start gap-3">
+                <AlertTriangle className="w-5 h-5 text-slate-600 flex-shrink-0 mt-0.5" />
+                <div className="text-xs text-slate-700 leading-relaxed">
+                  <strong className="font-semibold text-slate-900">STRICT PLATFORM SCOPE:</strong> Tracking IDs configured here apply <strong>ONLY</strong> to central SaaS platform public landing pages. Platform tracking credentials will <strong>NEVER</strong> appear or fire on merchant storefronts.
                 </div>
               </div>
 
@@ -1203,7 +1203,7 @@ export default function GlobalSettings() {
                           <button
                             type="button"
                             onClick={() => setTrackingDocModal('ga4')}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-full transition-colors"
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-full transition-colors"
                           >
                             <HelpCircle className="w-3 h-3" /> How to find ID?
                           </button>
@@ -1241,24 +1241,24 @@ export default function GlobalSettings() {
                       <div>
                         <div className="flex items-center gap-2.5 flex-wrap">
                           <h3 className="font-semibold text-slate-800 text-base">Platform Meta Pixel & Conversions API (CAPI)</h3>
-                          <span className={`px-2.5 py-0.5 text-[11px] font-bold rounded-full ${
+                          <span className={`px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${
                             platformTracking.metaPixel.enabled && platformTracking.metaPixel.pixelId
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-slate-200 text-slate-600'
+                              ? 'bg-slate-100 text-slate-800 border-slate-200'
+                              : 'bg-slate-100 text-slate-500 border-slate-200'
                           }`}>
                             Pixel: {platformTracking.metaPixel.enabled && platformTracking.metaPixel.pixelId ? 'Active' : 'Off'}
                           </span>
-                          <span className={`px-2.5 py-0.5 text-[11px] font-bold rounded-full ${
+                          <span className={`px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${
                             platformTracking.metaPixel.capiEnabled && platformTracking.metaPixel.pixelId && platformTracking.metaPixel.hasCapiToken
-                              ? 'bg-blue-100 text-blue-700'
-                              : 'bg-slate-200 text-slate-600'
+                              ? 'bg-slate-100 text-slate-800 border-slate-200'
+                              : 'bg-slate-100 text-slate-500 border-slate-200'
                           }`}>
                             CAPI: {platformTracking.metaPixel.capiEnabled && platformTracking.metaPixel.hasCapiToken ? 'Active' : platformTracking.metaPixel.capiEnabled ? 'Token Missing' : 'Off'}
                           </span>
                           <button
                             type="button"
                             onClick={() => setTrackingDocModal('meta_overview')}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-full transition-colors"
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-full transition-colors"
                           >
                             <HelpCircle className="w-3 h-3" /> Setup Guide
                           </button>
@@ -1286,7 +1286,7 @@ export default function GlobalSettings() {
                           <button
                             type="button"
                             onClick={() => setTrackingDocModal('pixel_id')}
-                            className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:text-blue-800"
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800"
                           >
                             <HelpCircle className="w-3 h-3" /> Where to find?
                           </button>
@@ -1309,7 +1309,7 @@ export default function GlobalSettings() {
                           <button
                             type="button"
                             onClick={() => setTrackingDocModal('graph_version')}
-                            className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:text-blue-800"
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800"
                           >
                             <HelpCircle className="w-3 h-3" /> Which version?
                           </button>
@@ -1336,13 +1336,13 @@ export default function GlobalSettings() {
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
                             <h4 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
-                              <Lock className="w-4 h-4 text-blue-600" />
+                              <Lock className="w-4 h-4 text-slate-600" />
                               Server-Side Conversions API (CAPI)
                             </h4>
                             <button
                               type="button"
                               onClick={() => setTrackingDocModal('capi_token')}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-full transition-colors"
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-full transition-colors"
                             >
                               <HelpCircle className="w-3 h-3" /> How to get Token?
                             </button>
@@ -1409,13 +1409,13 @@ export default function GlobalSettings() {
                               <button
                                 type="button"
                                 onClick={() => setTrackingDocModal('capi_token')}
-                                className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:text-blue-800"
+                                className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800"
                               >
                                 <HelpCircle className="w-3 h-3" /> Guide
                               </button>
                             </div>
                             {platformTracking.metaPixel.hasCapiToken && !platformTracking.metaPixel.clearCapiToken && (
-                              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded">
+                              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded">
                                 Configured: {platformTracking.metaPixel.capiTokenMasked || '••••••••'}
                               </span>
                             )}
@@ -1470,7 +1470,7 @@ export default function GlobalSettings() {
                               <label className="text-xs font-semibold text-slate-700">Test Event Code</label>
                               <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
                                 platformTracking.metaPixel.mode === 'test'
-                                  ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                                  ? 'bg-slate-200 text-slate-800 border border-slate-300'
                                   : 'bg-slate-100 text-slate-500'
                               }`}>
                                 {platformTracking.metaPixel.mode === 'test' ? 'Active in Test Mode' : 'Inactive in Live Mode'}
@@ -1479,7 +1479,7 @@ export default function GlobalSettings() {
                             <button
                               type="button"
                               onClick={() => setTrackingDocModal('test_event_code')}
-                              className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:text-blue-800"
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-800"
                             >
                               <HelpCircle className="w-3 h-3" /> Where to find?
                             </button>
@@ -1498,7 +1498,7 @@ export default function GlobalSettings() {
                             })}
                             className={`w-full px-4 py-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 border transition-all ${
                               platformTracking.metaPixel.mode === 'test'
-                                ? 'border-amber-300 bg-amber-50/20 focus:ring-amber-200'
+                                ? 'border-slate-300 bg-white focus:ring-blue-500/30'
                                 : 'border-slate-200 bg-slate-50 focus:ring-blue-500/50 opacity-80'
                             }`}
                           />
@@ -1529,7 +1529,7 @@ export default function GlobalSettings() {
                                 key={evt.key}
                                 className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
                                   checked
-                                    ? 'bg-blue-50/70 border-blue-200 text-blue-900'
+                                    ? 'bg-white border-slate-300 text-slate-900'
                                     : 'bg-slate-50 border-slate-200 text-slate-500'
                                 }`}
                               >
@@ -1592,7 +1592,7 @@ export default function GlobalSettings() {
                           disabled={isTestingCapi}
                           className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl flex items-center gap-2 shrink-0 disabled:opacity-60 transition-colors"
                         >
-                          <Zap className="w-3.5 h-3.5 text-amber-400" />
+                          <Zap className="w-3.5 h-3.5" />
                           {isTestingCapi ? 'Sending Test Event...' : 'Test CAPI Connection'}
                         </button>
                       </div>
@@ -1602,7 +1602,7 @@ export default function GlobalSettings() {
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-2">
                               <h5 className="text-xs font-semibold text-slate-700">Recent Server CAPI Deliveries</h5>
-                              <span className="text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full">
+                              <span className="text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded-full">
                                 Latest {recentTrackingEvents.length} Events (Auto-pruned to 100 max)
                               </span>
                             </div>
@@ -1661,7 +1661,7 @@ export default function GlobalSettings() {
                           <button
                             type="button"
                             onClick={() => setTrackingDocModal('gtm')}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-full transition-colors"
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded-full transition-colors"
                           >
                             <HelpCircle className="w-3 h-3" /> How to setup?
                           </button>
@@ -1840,7 +1840,7 @@ export default function GlobalSettings() {
             <div className="p-8 space-y-6 animate-fade-in">
               <div className="border-b border-slate-100 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
+                  <div className="p-2.5 bg-slate-50 border border-slate-200 text-slate-600 rounded-xl">
                     <Palette className="w-5 h-5" />
                   </div>
                   <div>
@@ -1856,31 +1856,31 @@ export default function GlobalSettings() {
                     type="button"
                     disabled={isSeedingAll || Boolean(seedingThemeId) || isDeletingAll || Boolean(deletingThemeId)}
                     onClick={handleSeedAllDemoStores}
-                    className="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2 transition-all disabled:opacity-50 hover:shadow-indigo-500/20 active:scale-95 whitespace-nowrap"
+                    className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg flex items-center gap-2 transition-colors disabled:opacity-50 whitespace-nowrap cursor-pointer"
                   >
-                    {isSeedingAll ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-amber-300" />}
-                    <span>{isSeedingAll ? 'Seeding All Stores (2,250 Prods)...' : '⚡ Seed All 5 Stores'}</span>
+                    {isSeedingAll ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+                    <span>{isSeedingAll ? 'Seeding All Stores (2,250 Prods)...' : 'Seed All 5 Stores'}</span>
                   </button>
 
                   <button
                     type="button"
                     disabled={isSeedingAll || Boolean(seedingThemeId) || isDeletingAll || Boolean(deletingThemeId)}
                     onClick={promptDeleteAllDemoStores}
-                    className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-xs flex items-center gap-1.5 transition-all disabled:opacity-50 active:scale-95 whitespace-nowrap"
+                    className="bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 text-xs font-bold px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition-all disabled:opacity-50 whitespace-nowrap"
                     title="Delete all 5 demo stores and reset preview links"
                   >
                     {isDeletingAll ? <RefreshCw className="w-3.5 h-3.5 animate-spin text-red-600" /> : <Trash className="w-3.5 h-3.5 text-red-500" />}
-                    <span>{isDeletingAll ? 'Clearing All...' : '🗑️ Clear All'}</span>
+                    <span>{isDeletingAll ? 'Clearing All...' : 'Clear All'}</span>
                   </button>
                 </div>
               </div>
 
-              <div className="p-4 bg-gradient-to-r from-blue-50/80 via-indigo-50/50 to-purple-50/40 border border-blue-200/60 rounded-2xl flex items-start gap-3.5">
-                <Sparkles className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl flex items-start gap-3.5">
+                <Info className="w-5 h-5 text-slate-500 flex-shrink-0 mt-0.5" />
                 <div className="text-xs text-slate-700 leading-relaxed space-y-1">
                   <p className="font-semibold text-slate-900">Admin Demo Store Control Center</p>
                   <p className="text-slate-600">
-                    Click <strong className="text-slate-800 font-semibold">"⚡ Seed Store"</strong> to automatically provision a demo tenant (<code className="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-indigo-600 font-bold">store1</code>–<code className="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-indigo-600 font-bold">store5</code>), <strong>15 categories</strong>, <strong>30 products each (450 total)</strong>, hero slides, and footer policies. You can test or delete stores anytime.
+                    Click <strong className="text-slate-800 font-semibold">"Seed Store"</strong> to automatically provision a demo tenant (<code className="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-slate-600 font-bold">store1</code>–<code className="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-slate-600 font-bold">store5</code>), <strong>15 categories</strong>, <strong>30 products each (450 total)</strong>, hero slides, and footer policies. You can test or delete stores anytime.
                   </p>
                 </div>
               </div>
@@ -1961,7 +1961,7 @@ export default function GlobalSettings() {
                           <span className="text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">
                             {themeItem.id}
                           </span>
-                          <span className="text-[10px] font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2 py-0.5 rounded-md flex items-center gap-1">
+                          <span className="text-[10px] font-mono font-bold text-slate-700 bg-slate-50 border border-slate-200/70 px-2 py-0.5 rounded-md flex items-center gap-1">
                             <Store className="w-3 h-3" />
                             {themeItem.subdomain}
                           </span>
@@ -2006,12 +2006,12 @@ export default function GlobalSettings() {
                           title={`Auto-generate ${themeItem.name} with 15 categories, 450 products, banner & footer`}
                         >
                           {seedingThemeId === themeItem.id ? (
-                            <RefreshCw className="w-3.5 h-3.5 animate-spin text-indigo-400" />
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin text-slate-400" />
                           ) : (
-                            <Zap className="w-3.5 h-3.5 text-amber-400" />
+                            <Zap className="w-3.5 h-3.5" />
                           )}
                           <span>
-                            {seedingThemeId === themeItem.id ? 'Seeding...' : '⚡ Seed Store'}
+                            {seedingThemeId === themeItem.id ? 'Seeding...' : 'Seed Store'}
                           </span>
                         </button>
 
@@ -2021,7 +2021,7 @@ export default function GlobalSettings() {
                             href={themePreviews[themeItem.id]}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex-shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-blue-200 flex items-center gap-1.5 transition-colors shadow-xs whitespace-nowrap"
+                            className="flex-shrink-0 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 flex items-center gap-1.5 transition-colors whitespace-nowrap"
                             title="Open demo store in new tab"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -2069,18 +2069,18 @@ export default function GlobalSettings() {
                     Configure your platform official social links. Links will dynamically render on the landing page footer only when filled and enabled.
                   </p>
                 </div>
-                <span className="text-xs bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-full border border-emerald-200">
+                <span className="text-xs bg-slate-100 text-slate-700 font-semibold px-3 py-1 rounded-full border border-slate-200">
                   Conditional Rendering Active
                 </span>
               </div>
 
               <div className="grid grid-cols-1 gap-5">
                 {[
-                  { id: 'facebook', name: 'Facebook', placeholder: 'https://facebook.com/masheco', color: 'text-blue-600 bg-blue-50 border-blue-200' },
-                  { id: 'instagram', name: 'Instagram', placeholder: 'https://instagram.com/masheco', color: 'text-pink-600 bg-pink-50 border-pink-200' },
-                  { id: 'twitter', name: 'Twitter / X', placeholder: 'https://twitter.com/masheco', color: 'text-slate-800 bg-slate-100 border-slate-300' },
-                  { id: 'linkedin', name: 'LinkedIn', placeholder: 'https://linkedin.com/company/masheco', color: 'text-sky-700 bg-sky-50 border-sky-200' },
-                  { id: 'youtube', name: 'YouTube', placeholder: 'https://youtube.com/@masheco', color: 'text-red-600 bg-red-50 border-red-200' },
+                  { id: 'facebook', name: 'Facebook', placeholder: 'https://facebook.com/masheco' },
+                  { id: 'instagram', name: 'Instagram', placeholder: 'https://instagram.com/masheco' },
+                  { id: 'twitter', name: 'Twitter / X', placeholder: 'https://twitter.com/masheco' },
+                  { id: 'linkedin', name: 'LinkedIn', placeholder: 'https://linkedin.com/company/masheco' },
+                  { id: 'youtube', name: 'YouTube', placeholder: 'https://youtube.com/@masheco' },
                 ].map((platform) => {
                   const current = formData.socialLinks?.[platform.id] || { url: '', isActive: true };
                   const isConfigured = Boolean(current.url && current.url.trim() !== '' && current.url !== '#');
@@ -2092,17 +2092,18 @@ export default function GlobalSettings() {
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
                         <div className="flex items-center gap-3">
-                          <span className={`px-3 py-1.5 rounded-xl font-bold text-xs border ${platform.color}`}>
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold text-xs border bg-slate-50 text-slate-700 border-slate-200">
+                            <Share2 className="w-3.5 h-3.5 text-slate-500" />
                             {platform.name}
                           </span>
                           <span className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${
                             isConfigured && current.isActive
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : isConfigured && !current.isActive
-                              ? 'bg-amber-100 text-amber-800'
+                              ? 'bg-slate-100 text-slate-600 border border-slate-200'
                               : 'bg-slate-100 text-slate-500'
                           }`}>
-                            {isConfigured && current.isActive ? '● Live in Footer' : isConfigured && !current.isActive ? '○ Disabled' : '○ Not Configured (Hidden)'}
+                            {isConfigured && current.isActive ? 'Live in Footer' : isConfigured && !current.isActive ? 'Disabled' : 'Not Configured (Hidden)'}
                           </span>
                         </div>
 
@@ -2157,8 +2158,8 @@ export default function GlobalSettings() {
                 })}
               </div>
 
-              <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-2xl flex items-start gap-3 text-xs text-blue-900 leading-relaxed">
-                <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex items-start gap-3 text-xs text-slate-700 leading-relaxed">
+                <Info className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
                 <div>
                   <strong>Conditional Rendering:</strong> If an input field is empty, or if the toggle switch is turned off, that specific social icon/link will automatically not be rendered on the landing page footer.
                 </div>
@@ -2206,7 +2207,9 @@ export default function GlobalSettings() {
               {/* Section A: Affiliate Program & Registration Control */}
               <div className="space-y-4">
                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-xs">A</span>
+                  <span className="w-6 h-6 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center">
+                    <Users className="w-3.5 h-3.5" />
+                  </span>
                   {affLang === 'bn' ? 'প্রোগ্রাম স্ট্যাটাস ও রেজিস্ট্রেশন নিয়ন্ত্রণ' : 'Program Status & Registration Control'}
                 </h3>
 
@@ -2353,7 +2356,9 @@ export default function GlobalSettings() {
               {/* Section B: Commission Rules */}
               <div className="space-y-4 pt-4 border-t border-slate-100">
                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs">B</span>
+                  <span className="w-6 h-6 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center">
+                    <Activity className="w-3.5 h-3.5" />
+                  </span>
                   {affLang === 'bn' ? 'কমিশন সেটিংস (ডিফল্ট ৩০% — ৬ মাস)' : 'Commission Settings (Default 30% for 6 Months)'}
                 </h3>
 
@@ -2377,7 +2382,7 @@ export default function GlobalSettings() {
                           },
                         }))
                       }
-                      className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-emerald-700"
+                      className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900"
                     />
                   </div>
 
@@ -2448,7 +2453,7 @@ export default function GlobalSettings() {
                   </div>
                 </div>
 
-                <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs text-emerald-900">
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700">
                   <strong>{affLang === 'bn' ? 'কমিশন হিসাবের ভিত্তি:' : 'Commission Calculation Basis:'}</strong>{' '}
                   {affLang === 'bn'
                     ? 'মার্চেন্ট ডিসকাউন্টের পর প্রকৃতপক্ষে যত টাকা পেমেন্ট করবেন (Actual Paid Amount), তার ওপর কমিশন হিসাব হবে। যেমন: ৳৪৯৯ × ৩০% = ৳১৪৯.৭০; ডিসকাউন্টের পর ৳৩৯৯ × ৩০% = ৳১১৯.৭০।'
@@ -2459,7 +2464,9 @@ export default function GlobalSettings() {
               {/* Section C: Withdrawal Rules */}
               <div className="space-y-4 pt-4 border-t border-slate-100">
                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-xs">C</span>
+                  <span className="w-6 h-6 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center">
+                    <Wallet className="w-3.5 h-3.5" />
+                  </span>
                   {affLang === 'bn' ? 'উইথড্রয়াল সেটিংস (ন্যূনতম ৳১০০)' : 'Withdrawal Settings (Minimum ৳100)'}
                 </h3>
 
@@ -2545,7 +2552,7 @@ export default function GlobalSettings() {
                           key={method}
                           className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
                             checked
-                              ? 'bg-blue-50 border-blue-300 text-blue-700'
+                              ? 'bg-white border-slate-300 text-slate-900'
                               : 'bg-slate-50 border-slate-200 text-slate-500'
                           }`}
                         >
@@ -2577,7 +2584,9 @@ export default function GlobalSettings() {
               {/* Section D: Terms & Notification Toggles */}
               <div className="space-y-4 pt-4 border-t border-slate-100">
                 <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-xs">D</span>
+                  <span className="w-6 h-6 rounded-lg bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center">
+                    <Shield className="w-3.5 h-3.5" />
+                  </span>
                   {affLang === 'bn' ? 'শর্তাবলী এবং রিয়েল-টাইম নোটিফিকেশন' : 'Terms & Real-Time Notifications'}
                 </h3>
 
@@ -2610,7 +2619,7 @@ export default function GlobalSettings() {
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-5">
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center">
                       <Video className="w-4 h-4" />
                     </div>
                     <h2 className="text-lg font-bold text-slate-800">
@@ -2623,14 +2632,13 @@ export default function GlobalSettings() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-full border border-emerald-200 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-xs bg-slate-100 text-slate-700 font-semibold px-3 py-1 rounded-full border border-slate-200">
                     Conditional Rendering Active
                   </span>
                   <button
                     type="button"
                     onClick={() => setNewCustomVideoModal(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add Custom Page
@@ -2639,21 +2647,21 @@ export default function GlobalSettings() {
               </div>
 
               {/* Master Platform Switch Card */}
-              <div className="rounded-2xl bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 p-5 text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="rounded-xl bg-white p-5 text-slate-900 border border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2.5">
-                    <h3 className="font-bold text-sm tracking-wide">
+                    <h3 className="font-bold text-sm tracking-wide text-slate-800">
                       Master Switch: Enable Demonstration Videos Platform-wide
                     </h3>
-                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
                       formData.demoVideosMasterEnabled
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                        : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-slate-100 text-slate-600 border-slate-200'
                     }`}>
-                      {formData.demoVideosMasterEnabled ? '● Global System Active' : '○ Master Switch Off'}
+                      {formData.demoVideosMasterEnabled ? 'Global System Active' : 'Master Switch Off'}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-300 max-w-xl">
+                  <p className="text-xs text-slate-500 max-w-xl">
                     Toggle to immediately show or hide all demonstration videos across all merchant hub pages. If disabled, no floating video button will be rendered for any merchant.
                   </p>
                 </div>
@@ -2669,7 +2677,7 @@ export default function GlobalSettings() {
                       }));
                     }}
                   />
-                  <div className="w-14 h-7 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[3px] after:left-[4px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-6 after:transition-all peer-checked:bg-emerald-500"></div>
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                 </label>
               </div>
 
@@ -2683,14 +2691,14 @@ export default function GlobalSettings() {
                   const emptyCount = videos.filter(v => !extractYouTubeId(v.youtubeUrl)).length;
 
                   return [
-                    { label: 'Total Pages', count: total, color: 'text-slate-800 bg-slate-50 border-slate-200' },
-                    { label: 'Live in Merchant Hub', count: liveCount, color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-                    { label: 'Disabled by Admin', count: disabledCount, color: 'text-amber-700 bg-amber-50 border-amber-200' },
-                    { label: 'Needs YouTube Link', count: emptyCount, color: 'text-indigo-700 bg-indigo-50 border-indigo-200' },
+                    { label: 'Total Pages', count: total },
+                    { label: 'Live in Merchant Hub', count: liveCount },
+                    { label: 'Disabled by Admin', count: disabledCount },
+                    { label: 'Needs YouTube Link', count: emptyCount },
                   ].map((stat, idx) => (
-                    <div key={idx} className={`p-3.5 rounded-xl border ${stat.color} flex flex-col`}>
+                    <div key={idx} className="p-3.5 rounded-xl border border-slate-200 bg-white flex flex-col">
                       <span className="text-[11px] font-semibold text-slate-500">{stat.label}</span>
-                      <span className="text-xl font-bold tracking-tight mt-0.5">{stat.count}</span>
+                      <span className="text-xl font-bold text-slate-900 tracking-tight mt-0.5">{stat.count}</span>
                     </div>
                   ));
                 })()}
@@ -2767,13 +2775,7 @@ export default function GlobalSettings() {
                     return (
                       <div
                         key={item.pageId || item.path}
-                        className={`p-4 sm:p-5 border rounded-2xl bg-white transition-all shadow-2xs hover:border-blue-300 ${
-                          isLive
-                            ? 'border-emerald-200/80 bg-gradient-to-r from-emerald-50/20 to-white'
-                            : isConfigured && !item.isActive
-                            ? 'border-amber-200/80 bg-amber-50/10'
-                            : 'border-slate-200/90'
-                        }`}
+                        className="p-4 sm:p-5 border border-slate-200 rounded-2xl bg-white transition-all shadow-2xs hover:border-slate-300"
                       >
                         {/* Top Row: Page Info, Status Badge & Toggle */}
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
@@ -2784,21 +2786,21 @@ export default function GlobalSettings() {
                             <h3 className="font-bold text-slate-800 text-sm">
                               {item.pageName}
                             </h3>
-                            <code className="text-[11px] font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/70 px-2 py-0.5 rounded-md">
+                            <code className="text-[11px] font-mono font-bold text-slate-700 bg-slate-50 border border-slate-200/70 px-2 py-0.5 rounded-md">
                               {item.path}
                             </code>
                             <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-semibold border ${
                               isLive
-                                ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                 : isConfigured && !item.isActive
-                                ? 'bg-amber-100 text-amber-800 border-amber-200'
+                                ? 'bg-slate-100 text-slate-600 border-slate-200'
                                 : 'bg-slate-100 text-slate-500 border-slate-200'
                             }`}>
                               {isLive
-                                ? '● Live in Merchant Hub'
+                                ? 'Live in Merchant Hub'
                                 : isConfigured && !item.isActive
-                                ? '○ Disabled by Admin'
-                                : '○ No Video Link (Hidden)'}
+                                ? 'Disabled by Admin'
+                                : 'No Video Link (Hidden)'}
                             </span>
                           </div>
 
@@ -2989,9 +2991,9 @@ export default function GlobalSettings() {
               </div>
 
               {/* Bottom Info & Save Callout */}
-              <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-blue-900">
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-700">
                 <div className="flex items-start gap-2.5">
-                  <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                  <Info className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
                   <div>
                     <strong>Conditional Rendering Principle:</strong> If a page has no YouTube link or is toggled to Inactive, no button or script will render on that merchant dashboard page. Only active links will show a corner video demonstration button.
                   </div>
@@ -3016,7 +3018,7 @@ export default function GlobalSettings() {
 
       {/* Add / Edit Payment Account Modal */}
       {showAddAccountModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40  p-4">
           <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden animate-scale-up">
             <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
               <h3 className="font-bold text-slate-800 text-base flex items-center gap-2">
@@ -3212,7 +3214,7 @@ export default function GlobalSettings() {
             {/* Documentation Content */}
             <div className="p-6 overflow-y-auto space-y-5 text-xs text-slate-700 leading-relaxed">
               {(trackingDocModal === 'all' || trackingDocModal === 'meta_overview') && (
-                <div className="p-4 rounded-xl border border-blue-200 bg-blue-50/50 space-y-2">
+                <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
                   <h4 className="text-sm font-bold text-slate-900">1. Meta Pixel + Conversions API (CAPI) Setup Checklist</h4>
                   <ol className="list-decimal list-inside space-y-1.5 text-slate-700">
                     <li>Open <a href="https://business.facebook.com/events_manager2" target="_blank" rel="noreferrer" className="text-blue-600 underline font-semibold inline-flex items-center gap-1">Meta Events Manager <ExternalLink className="w-3 h-3" /></a> and select your MASH ECO Business Portfolio.</li>
@@ -3246,7 +3248,7 @@ export default function GlobalSettings() {
                     <li>Click the blue <strong>Generate access token</strong> button (requires Business Manager Admin access).</li>
                     <li>Copy the long token immediately (starts with <code className="px-1.5 py-0.5 bg-slate-100 rounded font-mono">EAA...</code>) and paste it into <strong>CAPI Access Token</strong> here, then click <strong>Save Changes</strong>.</li>
                   </ol>
-                  <p className="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2 mt-2">
+                  <p className="text-[11px] text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-2 mt-2">
                     <strong>Security Note:</strong> Your token is encrypted at rest using <strong>AES-256-GCM</strong> and is never exposed back to the browser. You can paste a new token anytime to rotate it.
                   </p>
                 </div>
@@ -3261,7 +3263,7 @@ export default function GlobalSettings() {
                     <li>Copy the code shown (format: <code className="px-1.5 py-0.5 bg-slate-100 rounded font-mono">TEST12345</code>).</li>
                     <li>Paste it into <strong>Test Event Code</strong>, click <strong>Save Changes</strong>, keep the Meta <em>Test Events</em> tab open, and click <strong>Test CAPI Connection</strong>.</li>
                   </ol>
-                  <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">
+                  <p className="text-[11px] text-slate-700 bg-slate-50 border border-slate-200 rounded-lg p-2 mt-2">
                     <strong>Important:</strong> Clear the Test Event Code and save once testing passes! Leaving a test code filled prevents Meta from treating live server events as production conversions.
                   </p>
                 </div>
@@ -3318,7 +3320,7 @@ export default function GlobalSettings() {
       {/* Demonstration Video Preview Modal */}
       {previewingVideo && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-50 bg-black/80  flex items-center justify-center p-4 animate-fade-in"
           onClick={() => setPreviewingVideo(null)}
         >
           <div
@@ -3381,7 +3383,7 @@ export default function GlobalSettings() {
       {/* Add Custom Page Route Modal */}
       {newCustomVideoModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-50 bg-black/50  flex items-center justify-center p-4 animate-fade-in"
           onClick={() => setNewCustomVideoModal(false)}
         >
           <div

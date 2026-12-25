@@ -33,25 +33,29 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { toast } from "react-toastify";
 
-const StatCard = ({ title, value, icon: Icon, trend, trendUp }) => (
-  <div className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col shadow-sm">
-    <div className="flex justify-between items-start mb-4">
-      <div
-        className={`p-3 rounded-xl ${trendUp ? "bg-blue-50 text-blue-600" : "bg-rose-50 text-rose-600"}`}
-      >
-        <Icon className="w-6 h-6" />
+const StatCard = ({ title, value, icon: Icon, trend, trendUp, showArrow = true }) => (
+  <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex flex-col">
+    <div className="flex justify-between items-center mb-3">
+      <span className="text-xs font-medium text-slate-500">{title}</span>
+      <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-500">
+        <Icon className="w-4 h-4" />
       </div>
-      <span
-        className={`text-xs font-bold px-2 py-1 rounded-full ${trendUp ? "bg-green-100 text-green-700" : "bg-rose-100 text-rose-700"}`}
-      >
-        {trendUp ? "↑" : "↓"} {trend}
-      </span>
     </div>
-    <div>
-      <h3 className="text-3xl font-bold text-slate-800 tracking-tight">
+    <div className="flex items-baseline justify-between gap-2">
+      <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight tabular-nums">
         {value}
       </h3>
-      <p className="text-sm font-medium text-slate-500 mt-1">{title}</p>
+      {trend !== undefined && trend !== null && trend !== "" && (
+        <span
+          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+            trendUp
+              ? "bg-slate-50 text-slate-700 border-slate-200"
+              : "bg-rose-50 text-rose-700 border-rose-200"
+          }`}
+        >
+          {showArrow ? `${trendUp ? "↑" : "↓"} ` : ""}{trend}
+        </span>
+      )}
     </div>
   </div>
 );
@@ -291,29 +295,33 @@ const Overview = () => {
           title="Total Tenants"
           value={stats.totalTenants}
           icon={Users}
-          trend="12%"
-          trendUp={true}
+          trend={stats.trends?.tenants?.label}
+          trendUp={stats.trends?.tenants?.up ?? true}
+          showArrow={!String(stats.trends?.tenants?.label || "").startsWith("+")}
         />
         <StatCard
           title="Active Packages"
           value={stats.activePackages}
           icon={PackageOpen}
-          trend="4%"
-          trendUp={true}
+          trend={stats.trends?.packages?.label}
+          trendUp={stats.trends?.packages?.up ?? true}
+          showArrow={!String(stats.trends?.packages?.label || "").startsWith("+")}
         />
         <StatCard
           title="Monthly MRR"
           value={`৳${stats.monthlyMRR}`}
           icon={CreditCard}
-          trend="8%"
-          trendUp={true}
+          trend={stats.trends?.mrr?.label}
+          trendUp={stats.trends?.mrr?.up ?? true}
+          showArrow={!String(stats.trends?.mrr?.label || "").startsWith("+")}
         />
         <StatCard
           title="System Load"
           value={stats.systemLoad}
           icon={Activity}
-          trend="2%"
-          trendUp={false}
+          trend={stats.trends?.systemLoad?.label}
+          trendUp={stats.trends?.systemLoad?.up ?? true}
+          showArrow={true}
         />
       </div>
 
@@ -381,35 +389,35 @@ const Overview = () => {
             title="Manage Packages"
             desc="Add or edit subscription tiers"
             icon={PlusCircle}
-            colorClass="bg-blue-50 text-blue-600"
+            colorClass="bg-slate-50 border border-slate-200 text-slate-600"
             to="/packages"
           />
           <QuickAction
             title="System Health"
             desc="Monitor system performance"
             icon={Activity}
-            colorClass="bg-emerald-50 text-emerald-600"
+            colorClass="bg-slate-50 border border-slate-200 text-slate-600"
             to="/health"
           />
           <QuickAction
             title="Support Tickets"
             desc="View and resolve client issues"
             icon={LifeBuoy}
-            colorClass="bg-amber-50 text-amber-600"
+            colorClass="bg-slate-50 border border-slate-200 text-slate-600"
             to="/support"
           />
           <QuickAction
             title="View Clients"
             desc="Manage all tenant accounts"
             icon={Users}
-            colorClass="bg-indigo-50 text-indigo-600"
+            colorClass="bg-slate-50 border border-slate-200 text-slate-600"
             to="/clients"
           />
           {/* <QuickAction 
                 title="Database Overview" 
                 desc="Check database status and metrics" 
                 icon={Database} 
-                colorClass="bg-purple-50 text-purple-600" 
+                colorClass="bg-slate-50 text-slate-600" 
                 to="/database"
               /> */}
         </div>
@@ -568,7 +576,7 @@ const Overview = () => {
 
       {/* Customize & Download Report Modal */}
       {isReportModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50  animate-fade-in">
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden transform transition-all">
             {/* Modal Header */}
             <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">

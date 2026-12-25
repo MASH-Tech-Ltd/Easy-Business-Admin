@@ -62,7 +62,7 @@ export default function FraudChecks() {
 
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         {loading ? (
-          <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-purple-200 border-t-[#5022C3] rounded-full"></div></div>
+          <div className="flex justify-center py-20"><div className="animate-spin w-8 h-8 border-4 border-slate-200 border-t-[#5022C3] rounded-full"></div></div>
         ) : checks.length === 0 ? (
           <div className="text-center py-20 text-gray-500">No fraud checks found across the platform.</div>
         ) : (

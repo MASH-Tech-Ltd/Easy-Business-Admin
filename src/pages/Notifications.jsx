@@ -124,7 +124,7 @@ export default function Notifications() {
               onClick={() => setActiveSection('sms')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 activeSection === 'sms'
-                  ? 'bg-white text-indigo-700 shadow-xs'
+                  ? 'bg-white text-slate-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >

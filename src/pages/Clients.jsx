@@ -20,10 +20,39 @@ import {
   Layers,
   Calendar,
   Bell,
+  Store,
+  Globe,
+  CreditCard,
+  TrendingUp,
+  Monitor,
+  Smartphone,
+  Clock,
 } from "lucide-react";
 import { OrdersModal, CustomersModal, LeadsModal } from "../components/clientDetails";
+import ConfirmModal from "../components/ConfirmModal";
 
 import { useGetAllTenantsQuery } from "../store/apiSlice";
+
+const parseDeviceLabel = (ua) => {
+  if (!ua || ua === "Unknown") return { label: "Unknown device", isMobile: false };
+  const lower = ua.toLowerCase();
+  const isMobile = /mobile|android|iphone|ipad|ipod/.test(lower);
+  let os = "Unknown OS";
+  if (lower.includes("windows")) os = "Windows";
+  else if (lower.includes("iphone") || lower.includes("ipad") || lower.includes("ios")) os = "iOS";
+  else if (lower.includes("android")) os = "Android";
+  else if (lower.includes("mac os") || lower.includes("macintosh")) os = "macOS";
+  else if (lower.includes("linux")) os = "Linux";
+
+  let browser = "Browser";
+  if (lower.includes("edg/")) browser = "Edge";
+  else if (lower.includes("opr/") || lower.includes("opera")) browser = "Opera";
+  else if (lower.includes("chrome") && !lower.includes("edg/")) browser = "Chrome";
+  else if (lower.includes("firefox")) browser = "Firefox";
+  else if (lower.includes("safari") && !lower.includes("chrome")) browser = "Safari";
+
+  return { label: `${browser} · ${os}`, isMobile };
+};
 
 export default function Clients() {
   const [page, setPage] = useState(1);
@@ -54,12 +83,19 @@ export default function Clients() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [isDeletingClient, setIsDeletingClient] = useState(false);
   const [isDeleteProductsModalOpen, setIsDeleteProductsModalOpen] =
     useState(false);
   const [isDeletingProducts, setIsDeletingProducts] = useState(false);
   const [activeClient, setActiveClient] = useState(null);
+  const [confirmState, setConfirmState] = useState({
+    isOpen: false,
+    title: "",
+    message: "",
+    confirmText: "Confirm",
+    variant: "warning",
+    isLoading: false,
+    onConfirm: () => {},
+  });
 
   const [formData, setFormData] = useState({
     tenantName: "",
@@ -200,30 +236,6 @@ export default function Clients() {
     }
   };
 
-  const openDeleteModal = (client) => {
-    setActiveClient(client);
-    setIsDeleteModalOpen(true);
-  };
-
-  const handleDeleteSubmit = async () => {
-    if (!activeClient?._id) return;
-    try {
-      setIsDeletingClient(true);
-      const res = await api.delete(
-        `/tenants/delete-tenant/${activeClient._id}`,
-      );
-      if (res.data.success || res.data.status === "ok") {
-        toast.success("Client deleted successfully");
-        setIsDeleteModalOpen(false);
-        fetchClients();
-      }
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to delete client");
-    } finally {
-      setIsDeletingClient(false);
-    }
-  };
-
   const openDeleteProductsModal = (client) => {
     setActiveClient(client);
     setIsDeleteProductsModalOpen(true);
@@ -261,6 +273,53 @@ export default function Clients() {
         >
           <UserPlus className="w-4 h-4" /> Onboard Client
         </button>
+      </div>
+
+      {/* Stats Overview */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {[
+          {
+            label: "Total Shops",
+            value: meta.total ?? clients.length,
+            icon: Store,
+          },
+          {
+            label: "Online Stores",
+            value: clients.filter((c) => c.isOnline !== false).length,
+            icon: Globe,
+          },
+          {
+            label: "Active Plans",
+            value: clients.filter(
+              (c) =>
+                c.subscription &&
+                c.subscription.status === "active" &&
+                (!c.subscription.endDate || new Date(c.subscription.endDate) >= new Date())
+            ).length,
+            icon: CreditCard,
+          },
+          {
+            label: "Total Products",
+            value: clients.reduce((sum, c) => sum + (c.totalProducts ?? 0), 0).toLocaleString(),
+            icon: Package,
+          },
+        ].map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={stat.label}
+              className="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-4 flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">{stat.label}</p>
+                <p className="text-lg sm:text-2xl font-bold text-slate-900 tabular-nums mt-0.5">{stat.value}</p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center shrink-0">
+                <Icon className="w-4 h-4" />
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-stretch sm:items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
@@ -309,6 +368,7 @@ export default function Clients() {
               <th className="px-6 py-4">Subdomain</th>
               <th className="px-6 py-4">Domain</th>
               <th className="px-6 py-4">Owner Email</th>
+              <th className="px-6 py-4 min-w-[180px]">Last Login &amp; Device</th>
               <th className="px-6 py-4 text-center">Store Mode</th>
               <th className="px-6 py-4 min-w-[220px]">Subscription & Plan</th>
               <th className="px-6 py-4 text-center">Products</th>
@@ -377,102 +437,159 @@ export default function Clients() {
                   </div>
                 </td>
 
+                {/* Last Login & Device Info Column */}
+                <td className="px-6 py-4">
+                  {client.lastLoginAt ? (
+                    (() => {
+                      const dev = parseDeviceLabel(client.lastLoginDevice);
+                      const DevIcon = dev.isMobile ? Smartphone : Monitor;
+                      return (
+                        <div className="flex flex-col gap-1 min-w-[160px]" title={client.lastLoginDevice || ""}>
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                            <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            {new Date(client.lastLoginAt).toLocaleString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                              hour: "numeric",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500">
+                            <DevIcon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span className="truncate max-w-[150px]">{dev.label}</span>
+                          </span>
+                          {client.lastLoginIp && (
+                            <span className="text-[10px] font-mono text-slate-400">
+                              IP: {client.lastLoginIp}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()
+                  ) : (
+                    <span className="text-xs text-slate-400">No login recorded</span>
+                  )}
+                </td>
+
                 {/* Store Online / Offline Manual Toggle Column */}
                 <td className="px-6 py-4 text-center">
                   <div className="flex items-center justify-center gap-2">
                     <button
                       type="button"
                       title={client.isOnline !== false ? "Click to set Store Offline" : "Click to set Store Online"}
-                      onClick={async () => {
-                        try {
-                          const newOnline = client.isOnline === false ? true : false;
-                          const res = await api.patch(`/tenants/update-tenant/${client._id}`, { isOnline: newOnline });
-                          if (res.data.success || res.data.status === "ok") {
-                            toast.success(`Store set to ${newOnline ? 'ONLINE 🟢' : 'OFFLINE 🔴'} for ${client.name}`);
-                            fetchClients();
-                          }
-                        } catch (error) {
-                          toast.error("Failed to update store online status");
-                        }
+                      onClick={() => {
+                        const newOnline = client.isOnline === false;
+                        setConfirmState({
+                          isOpen: true,
+                          title: newOnline ? "Set Store Online?" : "Set Store Offline?",
+                          message: newOnline
+                            ? `Are you sure you want to bring "${client.name}" back ONLINE? Customers will be able to access the storefront.`
+                            : `Are you sure you want to take "${client.name}" OFFLINE? Customers will not be able to browse or place orders while offline.`,
+                          confirmText: newOnline ? "Set Online" : "Set Offline",
+                          variant: newOnline ? "info" : "warning",
+                          isLoading: false,
+                          onConfirm: async () => {
+                            setConfirmState((prev) => ({ ...prev, isLoading: true }));
+                            try {
+                              const res = await api.patch(`/tenants/update-tenant/${client._id}`, { isOnline: newOnline });
+                              if (res.data.success || res.data.status === "ok") {
+                                toast.success(`Store set to ${newOnline ? "ONLINE" : "OFFLINE"} for ${client.name}`);
+                                fetchClients();
+                              }
+                            } catch (error) {
+                              toast.error("Failed to update store online status");
+                            } finally {
+                              setConfirmState((prev) => ({ ...prev, isOpen: false, isLoading: false }));
+                            }
+                          },
+                        });
                       }}
-                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        client.isOnline !== false ? 'bg-emerald-500' : 'bg-slate-300'
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                        client.isOnline !== false ? "bg-emerald-600" : "bg-slate-300"
                       }`}
                     >
                       <span
-                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-                          client.isOnline !== false ? 'translate-x-5' : 'translate-x-0'
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-xs ring-0 transition duration-200 ease-in-out ${
+                          client.isOnline !== false ? "translate-x-4" : "translate-x-0"
                         }`}
                       />
                     </button>
-                    <span className={`text-xs font-bold ${client.isOnline !== false ? 'text-emerald-700' : 'text-slate-500'}`}>
-                      {client.isOnline !== false ? 'ONLINE' : 'OFFLINE'}
+                    <span className={`text-[11px] font-semibold uppercase tracking-wide ${client.isOnline !== false ? "text-slate-700" : "text-slate-400"}`}>
+                      {client.isOnline !== false ? "Online" : "Offline"}
                     </span>
                   </div>
-                  <div className="mt-2 flex items-center justify-center">
+                  <div className="mt-1.5 flex items-center justify-center">
                     <button
                       type="button"
                       title={client.isPlatformDemo ? "Marked as Platform Demo (revenue excluded). Click to mark as regular merchant." : "Click to mark as Platform Demo (exclude from revenue)"}
-                      onClick={async () => {
-                        try {
-                          const nextDemo = !client.isPlatformDemo;
-                          const res = await api.patch(`/tenants/update-tenant/${client._id}`, { isPlatformDemo: nextDemo });
-                          if (res.data.success || res.data.status === "ok") {
-                            toast.success(`${client.name} marked as ${nextDemo ? 'Platform Demo (0 revenue)' : 'Regular Merchant'}`);
-                            fetchClients();
-                          }
-                        } catch (error) {
-                          toast.error("Failed to update platform demo flag");
-                        }
+                      onClick={() => {
+                        const nextDemo = !client.isPlatformDemo;
+                        setConfirmState({
+                          isOpen: true,
+                          title: nextDemo ? "Mark as Platform Demo?" : "Mark as Regular Store?",
+                          message: nextDemo
+                            ? `Mark "${client.name}" as a Platform Demo store? Its revenue will be excluded from platform totals.`
+                            : `Switch "${client.name}" back to a Regular Store? Its revenue will be included in platform totals.`,
+                          confirmText: nextDemo ? "Mark Platform Demo" : "Mark Regular Store",
+                          variant: "warning",
+                          isLoading: false,
+                          onConfirm: async () => {
+                            setConfirmState((prev) => ({ ...prev, isLoading: true }));
+                            try {
+                              const res = await api.patch(`/tenants/update-tenant/${client._id}`, { isPlatformDemo: nextDemo });
+                              if (res.data.success || res.data.status === "ok") {
+                                toast.success(`${client.name} marked as ${nextDemo ? "Platform Demo (0 revenue)" : "Regular Store"}`);
+                                fetchClients();
+                              }
+                            } catch (error) {
+                              toast.error("Failed to update platform demo flag");
+                            } finally {
+                              setConfirmState((prev) => ({ ...prev, isOpen: false, isLoading: false }));
+                            }
+                          },
+                        });
                       }}
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border transition-colors cursor-pointer ${
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors cursor-pointer ${
                         client.isPlatformDemo
-                          ? 'bg-indigo-100 text-indigo-800 border-indigo-300 hover:bg-indigo-200'
-                          : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
+                          ? "bg-slate-800 text-white border-slate-800 hover:bg-slate-700"
+                          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
                       }`}
                     >
-                      {client.isPlatformDemo ? 'PLATFORM DEMO' : 'Regular Store'}
+                      {client.isPlatformDemo ? "Platform Demo" : "Regular Store"}
                     </button>
                   </div>
                 </td>
 
                 {/* Subscription Plan & Status Column */}
-                <td className="px-6 py-3 min-w-[220px]">
-                  <div className="flex flex-col gap-0.5 items-start">
+                <td className="px-6 py-3 min-w-[210px]">
+                  <div className="flex flex-col gap-1 items-start">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      {/* Distinct Purple Badge for Free Trial vs Paid Plan */}
-                      {client.subscription?.isTrial || client.subscription?.packageName === 'Free Trial' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200/80 shadow-2xs">
-                          <Sparkles className="w-2.5 h-2.5 text-purple-600" /> Free Trial
-                        </span>
-                      ) : (
-                        <span className="text-xs font-bold text-slate-800">
-                          {client.subscription?.packageName || client.package?.name || 'No Plan'}
-                        </span>
-                      )}
+                      <span className="text-xs font-semibold text-slate-800">
+                        {client.subscription?.isTrial || client.subscription?.packageName === "Free Trial"
+                          ? "Free Trial"
+                          : client.subscription?.packageName || client.package?.name || "No Plan"}
+                      </span>
 
                       {/* Dynamic Status Badge calculated from Expire Date */}
                       {(() => {
                         const sub = client.subscription;
                         if (!sub) {
                           return (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wide bg-slate-100 text-slate-500 border border-slate-200">
-                              NONE
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide bg-slate-100 text-slate-500 border border-slate-200">
+                              None
                             </span>
                           );
                         }
                         const isExpired = sub.endDate && new Date(sub.endDate) < new Date();
-                        const effectiveStatus = isExpired ? 'expired' : sub.status;
+                        const effectiveStatus = isExpired ? "expired" : sub.status;
 
                         return (
-                          <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase tracking-wide border ${
-                            effectiveStatus === 'active'
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                              : effectiveStatus === 'expired'
-                              ? 'bg-rose-50 text-rose-700 border-rose-200'
-                              : effectiveStatus === 'pending'
-                              ? 'bg-amber-50 text-amber-700 border-amber-200'
-                              : 'bg-slate-100 text-slate-600 border-slate-200'
+                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wide border ${
+                            effectiveStatus === "active"
+                              ? "bg-slate-100 text-slate-700 border-slate-200"
+                              : effectiveStatus === "expired"
+                              ? "bg-rose-50 text-rose-700 border-rose-200"
+                              : "bg-slate-100 text-slate-600 border-slate-200"
                           }`}>
                             {effectiveStatus}
                           </span>
@@ -483,18 +600,18 @@ export default function Clients() {
                     {/* Compact Expire Date display */}
                     {client.subscription?.endDate && (
                       <div className="flex flex-col gap-0.5">
-                        <span className={`text-[10px] font-medium flex items-center gap-1 ${
+                        <span className={`text-[11px] font-medium flex items-center gap-1 ${
                           new Date(client.subscription.endDate) < new Date()
-                            ? 'text-rose-600 font-semibold'
-                            : 'text-slate-400'
+                            ? "text-rose-600"
+                            : "text-slate-400"
                         }`}>
-                          <Calendar className="w-2.5 h-2.5 opacity-70" />
-                          {new Date(client.subscription.endDate) < new Date() ? 'Expired: ' : 'Exp: '}
-                          {new Date(client.subscription.endDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          <Calendar className="w-3 h-3 opacity-70" />
+                          {new Date(client.subscription.endDate) < new Date() ? "Expired: " : "Exp: "}
+                          {new Date(client.subscription.endDate).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}
                         </span>
                         {client.subscription?.isRenewed && client.subscription?.extendedEndDate && (
-                          <span className="text-[9px] font-bold text-purple-600 flex items-center gap-1">
-                            ✓ Extended to {new Date(client.subscription.extendedEndDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          <span className="text-[10px] font-medium text-slate-500">
+                            Extended to {new Date(client.subscription.extendedEndDate).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}
                           </span>
                         )}
                       </div>
@@ -503,70 +620,83 @@ export default function Clients() {
                 </td>
 
                 <td className="px-6 py-4 text-center">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200/70 shadow-xs">
-                    <Package className="w-3.5 h-3.5 text-blue-500" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 tabular-nums">
+                    <Package className="w-3.5 h-3.5 text-slate-500" />
                     {client.totalProducts ?? 0}
                   </span>
                 </td>
                 <td className="px-6 py-4 text-center">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200/70 shadow-xs">
-                    <Layers className="w-3.5 h-3.5 text-purple-500" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 tabular-nums">
+                    <Layers className="w-3.5 h-3.5 text-slate-500" />
                     {client.totalCategories ?? 0}
                   </span>
                 </td>
                 <td className="px-6 py-4">
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                    className={`px-2.5 py-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wide border ${
                       client.status === "active"
-                        ? "bg-green-100 text-green-700"
+                        ? "bg-slate-50 text-slate-700 border-slate-200"
                         : client.status === "banned"
-                        ? "bg-red-100 text-red-700"
-                        : "bg-amber-100 text-amber-700"
+                        ? "bg-red-50 text-red-700 border-red-200"
+                        : "bg-slate-100 text-slate-600 border-slate-200"
                     }`}
                   >
-                    {client.status.toUpperCase()}
+                    {client.status}
                   </span>
                 </td>
                 <td className="px-6 py-4 text-right">
-                  <div className="flex items-center justify-end gap-2">
+                  <div className="flex items-center justify-end gap-1.5">
                     <button
+                      type="button"
                       title={client.showDemoSeed !== false ? "Disable Demo Seed Button" : "Enable Demo Seed Button"}
-                      onClick={async () => {
-                        try {
-                          const newStatus = client.showDemoSeed === false ? true : false;
-                          const res = await api.patch(`/tenants/update-tenant/${client._id}`, { showDemoSeed: newStatus });
-                          if (res.data.success || res.data.status === "ok") {
-                            toast.success(`Demo Seed Button ${newStatus ? 'enabled' : 'disabled'} for ${client.name}`);
-                            fetchClients();
-                          }
-                        } catch (error) {
-                          toast.error("Failed to update demo seed status");
-                        }
+                      onClick={() => {
+                        const newStatus = client.showDemoSeed === false;
+                        setConfirmState({
+                          isOpen: true,
+                          title: newStatus ? "Enable Demo Seed?" : "Disable Demo Seed?",
+                          message: `Are you sure you want to ${newStatus ? "enable" : "disable"} the Demo Seed button for "${client.name}"?`,
+                          confirmText: newStatus ? "Enable" : "Disable",
+                          variant: "info",
+                          isLoading: false,
+                          onConfirm: async () => {
+                            setConfirmState((prev) => ({ ...prev, isLoading: true }));
+                            try {
+                              const res = await api.patch(`/tenants/update-tenant/${client._id}`, { showDemoSeed: newStatus });
+                              if (res.data.success || res.data.status === "ok") {
+                                toast.success(`Demo Seed ${newStatus ? "enabled" : "disabled"} for ${client.name}`);
+                                fetchClients();
+                              }
+                            } catch (error) {
+                              toast.error("Failed to update demo seed status");
+                            } finally {
+                              setConfirmState((prev) => ({ ...prev, isOpen: false, isLoading: false }));
+                            }
+                          },
+                        });
                       }}
-                      className={`p-1.5 rounded-lg transition-colors ${client.showDemoSeed !== false ? 'text-indigo-600 hover:bg-indigo-50 bg-indigo-50/50' : 'text-slate-400 hover:bg-slate-100'}`}
+                      className={`w-8 h-8 inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+                        client.showDemoSeed !== false
+                          ? "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                          : "bg-slate-50 border-slate-200 text-slate-400 hover:bg-slate-100"
+                      }`}
                     >
-                      <Sparkles className="w-4 h-4" />
+                      <Sparkles className="w-3.5 h-3.5" />
                     </button>
                     <button
-                      title="Edit Client"
+                      type="button"
+                      title="Edit Shop"
                       onClick={() => openEditModal(client)}
-                      className="p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                      className="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
                     >
-                      <Edit2 className="w-4 h-4" />
+                      <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
+                      type="button"
                       title="Delete All Products & Categories"
                       onClick={() => openDeleteProductsModal(client)}
-                      className="p-1.5 text-orange-500 hover:bg-orange-50 rounded-lg transition-colors"
+                      className="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors cursor-pointer"
                     >
-                      <PackageMinus className="w-4 h-4" />
-                    </button>
-                    <button
-                      title="Delete Client"
-                      onClick={() => openDeleteModal(client)}
-                      className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
+                      <PackageMinus className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </td>
@@ -624,7 +754,7 @@ export default function Clients() {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div className="fixed inset-0 bg-slate-900/50  flex items-center justify-center p-4 z-50 overflow-y-auto">
           <div className="bg-white rounded-2xl p-6 w-full max-w-lg shadow-2xl transform transition-all max-h-[90vh] overflow-y-auto">
             <h3 className="text-xl font-bold text-slate-800 mb-6">
               Onboard New Client
@@ -754,35 +884,36 @@ export default function Clients() {
         </div>
       )}
       {isEditModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl w-full max-w-4xl shadow-2xl flex flex-col my-auto border border-slate-100">
-            <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 rounded-t-2xl">
-              <div>
-                <h3 className="text-xl font-bold text-slate-800">
+        <div className="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-2 sm:p-4 overflow-hidden">
+          <div className="bg-white rounded-2xl w-full max-w-5xl max-h-[92vh] shadow-2xl flex flex-col border border-slate-200 overflow-hidden">
+            <div className="px-4 sm:px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/70 shrink-0">
+              <div className="min-w-0">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-800 truncate">
                   Manage Client Store
                 </h3>
-                <p className="text-sm text-slate-500 mt-1">
+                <p className="text-xs sm:text-sm text-slate-500 mt-0.5 truncate">
                   Update store details and view merchant information
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setIsEditModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 transition-colors bg-white p-2 rounded-full shadow-sm border border-slate-100"
+                className="text-slate-400 hover:text-slate-600 transition-colors bg-white p-2 rounded-lg border border-slate-200 shrink-0 ml-3 cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
             </div>
 
             <form
               onSubmit={handleEditSubmit}
-              className="flex-1 overflow-hidden flex flex-col"
+              className="flex-1 min-h-0 flex flex-col overflow-hidden"
             >
-              <div className="p-6 flex flex-col md:flex-row gap-8 overflow-y-auto max-h-[65vh]">
+              <div className="p-4 sm:p-6 flex-1 min-h-0 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Left Side: Edit Store Details */}
-                <div className="flex-1 space-y-5">
-                  <div className="flex items-center gap-2 mb-2 pb-2 border-b border-slate-100">
-                    <Shield className="w-5 h-5 text-blue-600" />
-                    <h4 className="font-semibold text-slate-800">
+                <div className="lg:col-span-6 space-y-5 min-w-0">
+                  <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
+                    <Shield className="w-4 h-4 text-slate-600" />
+                    <h4 className="font-semibold text-slate-800 text-sm">
                       Store Configuration
                     </h4>
                   </div>
@@ -858,11 +989,11 @@ export default function Clients() {
                         })
                       }
                     >
-                      <option value="active">🟢 Active</option>
-                      <option value="pending">🟡 Pending</option>
-                      <option value="inactive">⚪ Inactive</option>
-                      <option value="suspended">🟠 Suspended</option>
-                      <option value="banned">⛔ Banned</option>
+                      <option value="active">Active</option>
+                      <option value="pending">Pending</option>
+                      <option value="inactive">Inactive</option>
+                      <option value="suspended">Suspended</option>
+                      <option value="banned">Banned</option>
                     </select>
                   </div>
                   <div>
@@ -879,8 +1010,8 @@ export default function Clients() {
                         })
                       }
                     >
-                      <option value="true">🟢 Online (Storefront Live)</option>
-                      <option value="false">🔴 Offline (Maintenance Mode)</option>
+                      <option value="true">Online (Storefront Live)</option>
+                      <option value="false">Offline (Maintenance Mode)</option>
                     </select>
                   </div>
                   <div className="flex items-center justify-between p-4 bg-slate-50 border border-slate-200 rounded-xl mt-4">
@@ -903,10 +1034,10 @@ export default function Clients() {
                   </div>
 
                   {/* Advanced Analytics */}
-                  <div className="mt-8 border-t border-slate-200/60 pt-5">
+                  <div className="mt-6 border-t border-slate-200 pt-5">
                     <div className="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
-                      <Sparkles className="w-5 h-5 text-indigo-600" />
-                      <h4 className="font-semibold text-slate-800">Advanced Analytics</h4>
+                      <TrendingUp className="w-4 h-4 text-slate-600" />
+                      <h4 className="font-semibold text-slate-800 text-sm">Revenue & Order Analytics</h4>
                     </div>
                     {metricsLoading ? (
                       <div className="animate-pulse flex flex-col space-y-4">
@@ -916,46 +1047,78 @@ export default function Clients() {
                     ) : activeMetrics && activeMetrics.advancedAnalytics ? (
                       <div className="space-y-4">
                         {/* Revenue Dashboard */}
-                        <div className="bg-gradient-to-br from-indigo-50 to-blue-50 p-4 rounded-xl border border-indigo-100 shadow-sm">
-                          <p className="text-[11px] font-bold text-indigo-800 uppercase tracking-wider mb-2">Revenue Dashboard</p>
-                          <div className="grid grid-cols-2 gap-3 mb-3">
-                            <div>
-                              <p className="text-[10px] font-semibold text-indigo-600/70 uppercase">Filtered Revenue</p>
-                              <p className="text-xl font-bold text-indigo-900">৳ {activeMetrics.advancedAnalytics.filteredRevenue.toFixed(2)}</p>
-                              <p className="text-xs text-indigo-700/70">{activeMetrics.advancedAnalytics.filteredDeliveredOrders} Delivered Orders</p>
+                        <div className="bg-white p-4 rounded-xl border border-slate-200">
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <p className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Revenue Dashboard</p>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 min-w-0">
+                              <p className="text-[10px] font-semibold text-slate-500 uppercase">Total Sales</p>
+                              <p className="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 break-words">
+                                ৳{Number(activeMetrics.advancedAnalytics.filteredRevenue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </p>
+                              <p className="text-[10px] text-slate-500 mt-0.5">
+                                {activeMetrics.advancedAnalytics.filteredDeliveredOrders || 0} orders (excl. cancelled &amp; returned)
+                              </p>
                             </div>
-                            <div className="space-y-2">
-                              <div>
-                                <p className="text-[10px] font-semibold text-indigo-600/70 uppercase">This Month</p>
-                                <p className="text-sm font-bold text-indigo-900">৳ {activeMetrics.advancedAnalytics.thisMonthRevenue.toFixed(2)}</p>
-                              </div>
-                              <div>
-                                <p className="text-[10px] font-semibold text-indigo-600/70 uppercase">This Year</p>
-                                <p className="text-sm font-bold text-indigo-900">৳ {activeMetrics.advancedAnalytics.thisYearRevenue.toFixed(2)}</p>
-                              </div>
+                            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 min-w-0">
+                              <p className="text-[10px] font-semibold text-slate-500 uppercase">Confirmed Sales</p>
+                              <p className="text-base sm:text-lg font-bold text-slate-900 tabular-nums mt-0.5 break-words">
+                                ৳{Number(activeMetrics.advancedAnalytics.confirmedRevenue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </p>
+                              <p className="text-[10px] text-slate-500 mt-0.5">
+                                {activeMetrics.advancedAnalytics.confirmedOrders || 0} orders (excl. pending, cancelled &amp; returned)
+                              </p>
+                            </div>
+                            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 min-w-0">
+                              <p className="text-[10px] font-semibold text-slate-500 uppercase">This Month</p>
+                              <p className="text-sm sm:text-base font-bold text-slate-900 tabular-nums mt-0.5 break-words">
+                                ৳{Number(activeMetrics.advancedAnalytics.thisMonthRevenue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </p>
+                            </div>
+                            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 min-w-0">
+                              <p className="text-[10px] font-semibold text-slate-500 uppercase">This Year</p>
+                              <p className="text-sm sm:text-base font-bold text-slate-900 tabular-nums mt-0.5 break-words">
+                                ৳{Number(activeMetrics.advancedAnalytics.thisYearRevenue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                              </p>
                             </div>
                           </div>
                         </div>
 
                         {/* Order Pipeline */}
-                        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                           <div className="flex items-center justify-between mb-3"><p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Order Pipeline</p><button type="button" onClick={() => setDetailsView("orders")} className="px-3 py-1 text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">View Details</button></div>
-                           <div className="grid grid-cols-4 gap-2 text-center">
-                             <div className="bg-slate-50 rounded-lg py-2 border border-slate-100">
-                                <p className="text-sm font-bold text-slate-700">{activeMetrics.advancedAnalytics.pipeline?.pending || 0}</p>
-                                <p className="text-[9px] font-semibold text-slate-500 uppercase">Pending</p>
+                        <div className="bg-white p-4 rounded-xl border border-slate-200">
+                           <div className="flex items-center justify-between gap-2 mb-3">
+                             <p className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Order Pipeline</p>
+                             <button
+                               type="button"
+                               onClick={() => setDetailsView("orders")}
+                               className="px-3 py-1 text-[11px] font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg transition-colors cursor-pointer shrink-0"
+                             >
+                               View Details
+                             </button>
+                           </div>
+                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
+                             <div className="bg-slate-50 rounded-lg py-2 px-2 border border-slate-200/80 min-w-0">
+                                <p className="text-sm font-bold text-slate-900 tabular-nums">{activeMetrics.advancedAnalytics.pipeline?.pending || 0}</p>
+                                <p className="text-[10px] font-semibold text-slate-500 uppercase mt-0.5">Pending</p>
                              </div>
-                             <div className="bg-blue-50 rounded-lg py-2 border border-blue-100">
-                                <p className="text-sm font-bold text-blue-700">{activeMetrics.advancedAnalytics.pipeline?.confirmed || 0}</p>
-                                <p className="text-[9px] font-semibold text-blue-500 uppercase">Confirmed</p>
+                             <div className="bg-slate-50 rounded-lg py-2 px-2 border border-slate-200/80 min-w-0">
+                                <p className="text-sm font-bold text-slate-900 tabular-nums">{activeMetrics.advancedAnalytics.pipeline?.confirmed || 0}</p>
+                                <p className="text-[10px] font-semibold text-slate-500 uppercase mt-0.5">Confirmed</p>
                              </div>
-                             <div className="bg-indigo-50 rounded-lg py-2 border border-indigo-100">
-                                <p className="text-sm font-bold text-indigo-700">{activeMetrics.advancedAnalytics.pipeline?.shipped || 0}</p>
-                                <p className="text-[9px] font-semibold text-indigo-500 uppercase">Shipped</p>
+                             <div className="bg-slate-50 rounded-lg py-2 px-2 border border-slate-200/80 min-w-0">
+                                <p className="text-sm font-bold text-slate-900 tabular-nums">{activeMetrics.advancedAnalytics.pipeline?.shipped || 0}</p>
+                                <p className="text-[10px] font-semibold text-slate-500 uppercase mt-0.5">Shipped</p>
                              </div>
-                             <div className="bg-red-50 rounded-lg py-2 border border-red-100">
-                                <p className="text-sm font-bold text-red-700">{activeMetrics.advancedAnalytics.pipeline?.cancelled || 0}</p>
-                                <p className="text-[9px] font-semibold text-red-500 uppercase">Cancelled</p>
+                             <div className="bg-slate-50 rounded-lg py-2 px-2 border border-slate-200/80 min-w-0">
+                                <p className="text-sm font-bold text-slate-900 tabular-nums">{activeMetrics.advancedAnalytics.pipeline?.delivered || 0}</p>
+                                <p className="text-[10px] font-semibold text-slate-500 uppercase mt-0.5">Delivered</p>
+                             </div>
+                             <div className="bg-slate-50 rounded-lg py-2 px-2 border border-slate-200/80 min-w-0 col-span-2 sm:col-span-1">
+                                <p className={`text-sm font-bold tabular-nums ${(activeMetrics.advancedAnalytics.pipeline?.cancelled || 0) > 0 ? "text-rose-600" : "text-slate-900"}`}>
+                                  {activeMetrics.advancedAnalytics.pipeline?.cancelled || 0}
+                                </p>
+                                <p className="text-[10px] font-semibold text-slate-500 uppercase mt-0.5">Cancelled</p>
                              </div>
                            </div>
                         </div>
@@ -984,10 +1147,10 @@ export default function Clients() {
                 </div>
 
                 {/* Right Side: Merchant / Tenant Details Read-only */}
-                <div className="flex-1 bg-slate-50/80 p-5 rounded-2xl border border-slate-100">
-                  <div className="flex items-center gap-2 mb-4 pb-2 border-b border-slate-200/60">
-                    <UserPlus className="w-5 h-5 text-purple-600" />
-                    <h4 className="font-semibold text-slate-800">
+                <div className="lg:col-span-6 bg-slate-50/70 p-4 sm:p-5 rounded-xl border border-slate-200/80 space-y-5 min-w-0">
+                  <div className="flex items-center gap-2 pb-2 border-b border-slate-200/60">
+                    <UserPlus className="w-4 h-4 text-slate-600" />
+                    <h4 className="font-semibold text-slate-800 text-sm">
                       Merchant Information
                     </h4>
                   </div>
@@ -1002,7 +1165,7 @@ export default function Clients() {
                             className="w-14 h-14 min-w-[56px] min-h-[56px] aspect-square shrink-0 rounded-xl object-cover shadow-sm border border-slate-200"
                           />
                         ) : (
-                          <div className="w-14 h-14 min-w-[56px] min-h-[56px] aspect-square shrink-0 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center font-bold text-xl shadow-sm border border-purple-200/50">
+                          <div className="w-14 h-14 min-w-[56px] min-h-[56px] aspect-square shrink-0 bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center font-bold text-xl shadow-sm border border-slate-200/50">
                             {activeClient.ownerId.name?.charAt(0)?.toUpperCase() || "?"}
                           </div>
                         )}
@@ -1010,7 +1173,7 @@ export default function Clients() {
                           <p className="font-bold text-slate-800 text-lg">
                             {activeClient.ownerId.name}
                           </p>
-                          <span className="px-2.5 py-0.5 bg-blue-100 text-blue-700 rounded-md text-[10px] font-bold uppercase tracking-wider">
+                          <span className="inline-block px-2.5 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-md text-[10px] font-bold uppercase tracking-wider mt-0.5">
                             Store Admin
                           </span>
                         </div>
@@ -1033,13 +1196,37 @@ export default function Clients() {
                             {activeClient.ownerId.phone || "Not provided"}
                           </p>
                         </div>
-                        <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm">
+                        <div className="bg-white p-3 rounded-xl border border-slate-200/80">
                           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
                             Store Database ID
                           </p>
-                          <p className="text-sm font-mono text-slate-600">
+                          <p className="text-xs sm:text-sm font-mono text-slate-600 break-all">
                             {activeClient._id || "N/A"}
                           </p>
+                        </div>
+                        <div className="bg-white p-3 rounded-xl border border-slate-200/80">
+                          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
+                            Last Login &amp; Device
+                          </p>
+                          {activeClient.lastLoginAt ? (
+                            <div className="text-xs sm:text-sm text-slate-700 space-y-0.5">
+                              <p className="font-medium">
+                                {new Date(activeClient.lastLoginAt).toLocaleString("en-US", {
+                                  month: "short",
+                                  day: "numeric",
+                                  year: "numeric",
+                                  hour: "numeric",
+                                  minute: "2-digit",
+                                })}
+                              </p>
+                              <p className="text-xs text-slate-500">
+                                {parseDeviceLabel(activeClient.lastLoginDevice).label}
+                                {activeClient.lastLoginIp ? ` · IP: ${activeClient.lastLoginIp}` : ""}
+                              </p>
+                            </div>
+                          ) : (
+                            <p className="text-xs text-slate-400">No login recorded yet</p>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -1100,48 +1287,48 @@ export default function Clients() {
                       <div className="space-y-4">
                         {/* Summary Metrics Grid */}
                         <div className="grid grid-cols-2 gap-3">
-                          <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex flex-col justify-between">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
+                          <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col justify-between">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                               Total Orders
                             </p>
-                            <p className="text-lg font-bold text-blue-600">
+                            <p className="text-lg font-bold text-slate-900 tabular-nums">
                               {activeMetrics.totalOrders}
                             </p>
                           </div>
-                          <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex flex-col justify-between">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
+                          <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col justify-between">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                               Fraud Checks
                             </p>
-                            <p className="text-lg font-bold text-red-500">
+                            <p className="text-lg font-bold text-slate-900 tabular-nums">
                               {activeMetrics.fraudChecks}
                             </p>
                           </div>
-                          <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex flex-col justify-between">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
+                          <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col justify-between">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                               Categories
                             </p>
                             <div>
-                              <p className="text-lg font-bold text-indigo-600">
+                              <p className="text-lg font-bold text-slate-900 tabular-nums">
                                 {activeMetrics.totalCategories}
                               </p>
                               <p className="text-[10px] text-slate-500 mt-0.5">
-                                <span className="font-semibold text-green-600">
+                                <span className="font-semibold text-slate-700">
                                   {activeMetrics.activeCategories}
                                 </span>{" "}
                                 Active
                               </p>
                             </div>
                           </div>
-                          <div className="bg-white p-3 rounded-xl border border-slate-100 shadow-sm flex flex-col justify-between">
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
+                          <div className="bg-white p-3.5 rounded-xl border border-slate-200 flex flex-col justify-between">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                               Products
                             </p>
                             <div>
-                              <p className="text-lg font-bold text-purple-600">
+                              <p className="text-lg font-bold text-slate-900 tabular-nums">
                                 {activeMetrics.totalProducts}
                               </p>
                               <p className="text-[10px] text-slate-500 mt-0.5">
-                                <span className="font-semibold text-green-600">
+                                <span className="font-semibold text-slate-700">
                                   {activeMetrics.activeProducts}
                                 </span>{" "}
                                 Active
@@ -1152,7 +1339,7 @@ export default function Clients() {
 
                         {/* Subscription & Addons Details */}
                         {activeMetrics.subscription && (
-                          <div className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+                          <div className="bg-white p-4 rounded-xl border border-slate-200">
                             <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
                               <div>
                                 <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
@@ -1162,14 +1349,17 @@ export default function Clients() {
                                   {activeMetrics.subscription.packageId?.name || (activeMetrics.subscription.isTrial ? 'Free Trial' : 'Custom')}
                                 </p>
                               </div>
-                              <span className="px-2 py-1 bg-green-100 text-green-700 rounded-md text-[10px] font-bold uppercase">
+                              <span className="px-2 py-0.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-md text-[10px] font-bold uppercase">
                                 {activeMetrics.subscription.status}
                               </span>
                             </div>
 
                             {activeMetrics.subscription.purchasedAddons?.length > 0 && (
                               <div className="mt-3">
-                                <div className="flex items-center justify-between mb-2"><p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Add-on Usage</p><button type="button" onClick={() => setDetailsView("leads")} title="Abandoned checkout details" className="px-3 py-1 text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">View Details</button></div>
+                                <div className="flex items-center justify-between mb-2">
+                                  <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Add-on Usage</p>
+                                  <button type="button" onClick={() => setDetailsView("leads")} title="Abandoned checkout details" className="px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-lg transition-colors cursor-pointer">View Details</button>
+                                </div>
                                 <div className="space-y-3">
                                   {activeMetrics.subscription.purchasedAddons.map((addon, idx) => (
                                     <div key={idx}>
@@ -1219,17 +1409,17 @@ export default function Clients() {
                 </div>
               </div>
 
-              <div className="p-5 border-t border-slate-100 bg-slate-50/50 flex gap-3 justify-end rounded-b-2xl">
+              <div className="px-4 sm:px-6 py-3.5 border-t border-slate-100 bg-slate-50/70 flex gap-3 justify-end shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="px-6 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl transition-colors font-medium shadow-sm"
+                  className="px-4 sm:px-5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl transition-colors font-medium text-sm cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors font-medium shadow-lg shadow-blue-500/30 flex items-center gap-2"
+                  className="px-4 sm:px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors font-medium text-sm flex items-center gap-2 cursor-pointer"
                 >
                   <Edit2 className="w-4 h-4" /> Save Changes
                 </button>
@@ -1239,67 +1429,8 @@ export default function Clients() {
         </div>
       )}
 
-      {isDeleteModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl transform transition-all text-center max-h-[90vh] overflow-y-auto">
-            <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Trash2 className="w-8 h-8" />
-            </div>
-            <h3 className="text-xl font-bold text-slate-800 mb-2">
-              Delete Client?
-            </h3>
-            <p className="text-slate-500 text-sm mb-6">
-              Are you sure you want to delete{" "}
-              <span className="font-bold text-slate-700">
-                {activeClient?.name}
-              </span>
-              ? This action is permanent and will delete the store, admin user,
-              all products, orders, categories, and settings associated with
-              this merchant.
-            </p>
-
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => !isDeletingClient && setIsDeleteModalOpen(false)}
-                disabled={isDeletingClient}
-                className={`flex-1 px-4 py-2.5 rounded-xl transition-colors font-medium ${
-                  isDeletingClient
-                    ? "bg-slate-100 text-slate-400 cursor-not-allowed"
-                    : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                }`}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteSubmit}
-                disabled={isDeletingClient}
-                className={`flex-1 px-4 py-2.5 rounded-xl transition-all font-medium shadow-lg flex items-center justify-center gap-2 ${
-                  isDeletingClient
-                    ? "bg-red-400 text-white cursor-wait shadow-red-500/20 opacity-90"
-                    : "bg-red-600 hover:bg-red-700 text-white shadow-red-500/30"
-                }`}
-              >
-                {isDeletingClient ? (
-                  <>
-                    <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    <span>Deleting...</span>
-                  </>
-                ) : (
-                  <span>Delete Store & Data</span>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {isDeleteProductsModalOpen && (
-        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 overflow-y-auto">
+        <div className="fixed inset-0 bg-slate-900/50  flex items-center justify-center p-4 z-50 overflow-y-auto">
           <div className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl transform transition-all text-center max-h-[90vh] overflow-y-auto">
             <div className="w-16 h-16 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mx-auto mb-4">
               <PackageMinus className="w-8 h-8" />
@@ -1357,6 +1488,17 @@ export default function Clients() {
       {activeClient && detailsView === "orders" && (<OrdersModal tenantId={activeClient._id} storeName={activeClient.name} onClose={() => setDetailsView(null)} />)}
       {activeClient && detailsView === "customers" && (<CustomersModal tenantId={activeClient._id} storeName={activeClient.name} onClose={() => setDetailsView(null)} />)}
       {activeClient && detailsView === "leads" && (<LeadsModal tenantId={activeClient._id} storeName={activeClient.name} onClose={() => setDetailsView(null)} />)}
+
+      <ConfirmModal
+        isOpen={confirmState.isOpen}
+        onClose={() => !confirmState.isLoading && setConfirmState((prev) => ({ ...prev, isOpen: false }))}
+        onConfirm={confirmState.onConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        variant={confirmState.variant}
+        isLoading={confirmState.isLoading}
+      />
     </div>
   );
 }

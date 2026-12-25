@@ -165,16 +165,16 @@ export default function Database() {
 
       {/* Primary Production Cluster Overview Stats */}
       {(isSyncing || syncProgress?.stage === 'counting' || syncProgress?.stage === 'replicating') && (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
-          <div className="flex items-center justify-between text-xs font-semibold text-amber-900">
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
             <span>{syncProgress?.message || 'Replicating database collections...'}</span>
             <span>
               {syncProgress?.doneCollections || 0} / {syncProgress?.totalCollections || '?'} ({syncProgress?.percent || 0}%)
             </span>
           </div>
-          <div className="w-full h-2 bg-amber-100 rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
             <div
-              className="h-full bg-amber-600 transition-all"
+              className="h-full bg-slate-700 transition-all"
               style={{ width: `${Math.min(100, syncProgress?.percent || 5)}%` }}
             />
           </div>
@@ -207,7 +207,7 @@ export default function Database() {
           <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
             <div className="flex items-center justify-between text-slate-600 mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Storage</span>
-              <HardDrive className="w-4 h-4 text-purple-500" />
+              <HardDrive className="w-4 h-4 text-slate-500" />
             </div>
             <p className="text-2xl font-bold text-slate-800">{primaryStats?.storage || 'Calculating...'}</p>
             <p className="text-xs text-slate-400 mt-1">Data size on cluster</p>
@@ -237,7 +237,7 @@ export default function Database() {
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-indigo-600" />
+            <ShieldCheck className="w-4 h-4 text-slate-600" />
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Backup Database (Secondary Replication Cluster)
             </span>
@@ -273,10 +273,10 @@ export default function Database() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <div className="bg-white rounded-xl border border-indigo-100 p-5 shadow-sm hover:border-indigo-300 transition-colors">
+          <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm hover:border-slate-300 transition-colors">
             <div className="flex items-center justify-between text-slate-600 mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Replica Status</span>
-              <div className="w-2.5 h-2.5 bg-indigo-500 rounded-full animate-pulse" />
+              <div className="w-2.5 h-2.5 bg-slate-500 rounded-full animate-pulse" />
             </div>
             <p className="text-2xl font-bold text-slate-800">{backupStats?.status || 'Connected'}</p>
             <p className="text-xs text-slate-400 mt-1 truncate" title={backupStats?.cluster || 'MongoDB Secondary Replica'}>
@@ -284,19 +284,19 @@ export default function Database() {
             </p>
           </div>
 
-          <div className="bg-white rounded-xl border border-indigo-100 p-5 shadow-sm hover:border-indigo-300 transition-colors">
+          <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm hover:border-slate-300 transition-colors">
             <div className="flex items-center justify-between text-slate-600 mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Backup Storage</span>
-              <HardDrive className="w-4 h-4 text-indigo-500" />
+              <HardDrive className="w-4 h-4 text-slate-500" />
             </div>
             <p className="text-2xl font-bold text-slate-800">{backupStats?.storage || 'Calculating...'}</p>
             <p className="text-xs text-slate-400 mt-1">Replicated cluster storage</p>
           </div>
 
-          <div className="bg-white rounded-xl border border-indigo-100 p-5 shadow-sm hover:border-indigo-300 transition-colors">
+          <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm hover:border-slate-300 transition-colors">
             <div className="flex items-center justify-between text-slate-600 mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Replicated Collections</span>
-              <Layers className="w-4 h-4 text-indigo-500" />
+              <Layers className="w-4 h-4 text-slate-500" />
             </div>
             <p className="text-2xl font-bold text-slate-800">{backupStats?.collections ?? "00"}</p>
             <p className="text-xs text-slate-400 mt-1">
@@ -306,7 +306,7 @@ export default function Database() {
             </p>
           </div>
 
-          <div className="bg-white rounded-xl border border-indigo-100 p-5 shadow-sm hover:border-indigo-300 transition-colors">
+          <div className="bg-white rounded-xl border border-slate-100 p-5 shadow-sm hover:border-slate-300 transition-colors">
             <div className="flex items-center justify-between text-slate-600 mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Replicated Documents</span>
               <CopyCheck className="w-4 h-4 text-emerald-500" />

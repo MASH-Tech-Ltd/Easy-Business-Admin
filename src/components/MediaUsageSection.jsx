@@ -62,7 +62,7 @@ export default function MediaUsageSection() {
             placeholder="Filter merchant store..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500"
+            className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-slate-500"
           />
         </div>
       </div>
@@ -70,7 +70,7 @@ export default function MediaUsageSection() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         <div className="rounded-xl bg-slate-50 border border-slate-100 p-3.5">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-            <HardDrive className="w-4 h-4 text-indigo-600" />
+            <HardDrive className="w-4 h-4 text-slate-600" />
             <span>Total Tracked Storage</span>
           </div>
           <div className="text-xl font-black text-slate-900">

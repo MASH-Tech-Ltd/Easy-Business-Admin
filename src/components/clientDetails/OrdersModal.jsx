@@ -9,9 +9,9 @@ import { SearchBox, FilterSelect, StatusBadge, TableState, Th, theadCls, money, 
 const SourceBadge = ({ order }) =>
   order.orderSourceType === "manual" ? (
     <div className="flex flex-wrap gap-1 mt-1">
-      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-[#5022C3] border border-purple-200">Manual</span>
+      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-[#5022C3] border border-slate-200">Manual</span>
       {order.orderSource && (
-        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+        <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-50 text-slate-700 border border-slate-200">
           {order.orderSource}
         </span>
       )}
@@ -94,7 +94,7 @@ export default function OrdersModal({ tenantId, storeName, onClose }) {
               rows.map((o) => (
                 <tr key={o._id} className="hover:bg-slate-50/80">
                   <td className="px-4 py-3">
-                    <span className="font-mono text-xs font-medium text-[#5022C3] bg-purple-50 px-2 py-1 rounded">#{orderShortId(o)}</span>
+                    <span className="font-mono text-xs font-medium text-[#5022C3] bg-slate-50 px-2 py-1 rounded">#{orderShortId(o)}</span>
                     <div>
                       <SourceBadge order={o} />
                     </div>

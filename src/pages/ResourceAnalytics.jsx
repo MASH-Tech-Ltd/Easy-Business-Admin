@@ -231,7 +231,7 @@ export default function ResourceAnalytics() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
           <div className="flex items-center gap-2 text-xs text-slate-500 font-semibold">
-            <HardDrive className="w-4 h-4 text-indigo-600" /> Platform Image
+            <HardDrive className="w-4 h-4 text-slate-600" /> Platform Image
             Storage
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-1">
@@ -268,7 +268,7 @@ export default function ResourceAnalytics() {
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
           <div className="flex items-center gap-2 text-xs text-slate-500 font-semibold">
-            <Activity className="w-4 h-4 text-purple-600" /> Combined Bandwidth
+            <Activity className="w-4 h-4 text-slate-600" /> Combined Bandwidth
           </div>
           <div className="text-2xl font-bold text-slate-900 mt-1">
             {fmt(totals.combinedBytes)}
@@ -601,7 +601,7 @@ export default function ResourceAnalytics() {
         }));
         const tHist = selectedTenant.history || [];
         const tAddons = selectedTenant.activeAddons || [];
-        const barCol = (pct) => (pct >= 100 ? 'bg-red-500' : pct >= 95 ? 'bg-orange-500' : pct >= 85 ? 'bg-amber-500' : 'bg-indigo-600');
+        const barCol = (pct) => (pct >= 100 ? 'bg-red-500' : pct >= 95 ? 'bg-orange-500' : pct >= 85 ? 'bg-amber-500' : 'bg-slate-600');
         return (
           <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
             <div className="bg-white rounded-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
@@ -624,7 +624,7 @@ export default function ResourceAnalytics() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => reconcileTenant(selectedTenant.tenantId)}
-                    className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-slate-600 hover:bg-slate-700 text-white text-xs font-semibold cursor-pointer"
                   >
                     Reconcile Storage from Inventory
                   </button>
@@ -638,9 +638,9 @@ export default function ResourceAnalytics() {
                 <div className="rounded-2xl border border-slate-200 p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
-                      <HardDrive className="w-4 h-4 text-indigo-600" /> Image Storage
+                      <HardDrive className="w-4 h-4 text-slate-600" /> Image Storage
                     </div>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-50 text-slate-700">
                       {st.limitBytes > 0 ? `${st.percent}%` : 'Unlimited'}
                     </span>
                   </div>
@@ -705,7 +705,7 @@ export default function ResourceAnalytics() {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs p-3 rounded-xl bg-slate-50 border border-slate-100">
                 <div><div className="text-slate-400">Image Bandwidth</div><div className="font-bold text-slate-900">{fmt(cb.imageBytes)}</div></div>
                 <div><div className="text-slate-400">General Traffic</div><div className="font-bold text-slate-900">{fmt(cb.generalBytes)}</div></div>
-                <div><div className="text-purple-600">Combined Usage</div><div className="font-bold text-purple-900">{fmt(cb.usedBytes)}</div></div>
+                <div><div className="text-slate-600">Combined Usage</div><div className="font-bold text-slate-900">{fmt(cb.usedBytes)}</div></div>
                 <div><div className="text-slate-400">Combined Remaining</div><div className="font-bold text-emerald-700">{cb.remainingBytes == null ? 'Unlimited' : fmt(cb.remainingBytes)}</div></div>
               </div>
 

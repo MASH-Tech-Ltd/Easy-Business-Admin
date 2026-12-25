@@ -28,6 +28,7 @@ import {
   HardDrive,
   RefreshCw,
   Sparkles,
+  Store,
   X,
 } from "lucide-react";
 
@@ -44,16 +45,17 @@ const Badge = ({ children, type = "NEW" }) => (
 const SidebarItem = ({ item, onItemClick }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const location = useLocation();
+  const isSubActive = Boolean(
+    item.subItems?.some((sub) => location.pathname === sub.path)
+  );
+
+  // Auto expand if active on mount
+  useEffect(() => {
+    if (isSubActive) setIsExpanded(true);
+  }, [isSubActive]);
 
   if (item.subItems) {
-    const isActive = item.subItems.some(
-      (sub) => location.pathname === sub.path,
-    );
-
-    // Auto expand if active on mount
-    useEffect(() => {
-      if (isActive) setIsExpanded(true);
-    }, [isActive]);
+    const isActive = isSubActive;
 
     return (
       <div className="flex flex-col gap-0.5">
@@ -293,8 +295,8 @@ export default function Sidebar({ isOpen, onClose }) {
     {
       title: "Tenant Management",
       items: [
-        { name: "Clients (Shops)", path: "/clients", icon: Users },
-        { name: "Merchants (Users)", path: "/users", icon: Users },
+        { name: "Shops", path: "/clients", icon: Store },
+        { name: "Users", path: "/users", icon: Users },
         {
           name: "Affiliate Partners",
           path: "/affiliates",

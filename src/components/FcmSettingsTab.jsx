@@ -200,18 +200,12 @@ export default function FcmSettingsTab() {
       </div>
 
       {/* Firebase Status Banner */}
-      <div
-        className={`rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-          configured
-            ? 'bg-emerald-50/60 border-emerald-200 text-emerald-800'
-            : 'bg-amber-50/70 border-amber-200 text-amber-800'
-        }`}
-      >
+      <div className="rounded-xl border border-slate-200 bg-slate-50 text-slate-800 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start gap-3">
           {configured ? (
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-slate-600 shrink-0 mt-0.5" />
           ) : (
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-slate-600 shrink-0 mt-0.5" />
           )}
           <div>
             <p className="text-sm font-semibold">
@@ -243,7 +237,7 @@ export default function FcmSettingsTab() {
 
         <label className="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
           <div className="flex items-center gap-2.5">
-            <Shield className="w-4 h-4 text-indigo-600 shrink-0" />
+            <Shield className="w-4 h-4 text-slate-600 shrink-0" />
             <div>
               <span className="text-sm font-semibold text-slate-800 block">Super Admin Push</span>
               <span className="text-xs text-slate-500">Send FCM to offline super admins</span>
@@ -259,7 +253,7 @@ export default function FcmSettingsTab() {
 
         <label className="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
           <div className="flex items-center gap-2.5">
-            <Store className="w-4 h-4 text-emerald-600 shrink-0" />
+            <Store className="w-4 h-4 text-slate-600 shrink-0" />
             <div>
               <span className="text-sm font-semibold text-slate-800 block">Merchant Push</span>
               <span className="text-xs text-slate-500">Send FCM to offline merchants</span>

@@ -7,7 +7,7 @@ const Thumb = ({ item, size = "w-10 h-10" }) =>
   item.image ? (
     <img src={item.image} alt={item.title} className={`${size} rounded-lg object-cover border border-gray-200 shrink-0`} />
   ) : (
-    <div className={`${size} rounded-lg bg-purple-100 text-[#5022C3] flex items-center justify-center shrink-0`}>
+    <div className={`${size} rounded-lg bg-slate-100 text-[#5022C3] flex items-center justify-center shrink-0`}>
       <Package className="w-4 h-4" />
     </div>
   );
@@ -34,7 +34,7 @@ export default function CartItemsDropdown({ items = [], subTotal }) {
         onClick={() => setOpen(true)}
         title="View cart items"
         aria-label="View cart items"
-        className="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full border border-gray-200 bg-gray-50 hover:bg-purple-50 hover:border-[#5022C3]/40 transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full border border-gray-200 bg-gray-50 hover:bg-slate-50 hover:border-[#5022C3]/40 transition-colors cursor-pointer"
       >
         <span className="text-xs font-bold text-gray-800">{totalQty}</span>
         <Eye className="w-3.5 h-3.5 text-[#5022C3]" />
@@ -69,7 +69,7 @@ export default function CartItemsDropdown({ items = [], subTotal }) {
                       {(it.color || it.size) && (
                         <div className="flex flex-wrap gap-1 mt-1">
                           {it.color && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-50 text-slate-700 border border-slate-200">
                               {it.color}
                             </span>
                           )}

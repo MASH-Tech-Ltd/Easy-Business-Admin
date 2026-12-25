@@ -10,7 +10,7 @@ export default function OrderSlip({ order, storeName, onClose }) {
   return (
     <div
       id="admin-printable-wrapper"
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[80] p-4 print:absolute print:inset-0 print:bg-white print:block print:p-0"
+      className="fixed inset-0 bg-black/60  flex items-center justify-center z-[80] p-4 print:absolute print:inset-0 print:bg-white print:block print:p-0"
     >
       <style type="text/css" media="print">
         {`
@@ -26,7 +26,7 @@ export default function OrderSlip({ order, storeName, onClose }) {
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-xl font-bold text-gray-900">Order Details</h2>
               {order.orderSourceType === "manual" ? (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-[#5022C3] border border-purple-200">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-[#5022C3] border border-slate-200">
                   Manual Order{order.orderSource ? ` • ${order.orderSource}` : ""}
                 </span>
               ) : (
@@ -35,14 +35,14 @@ export default function OrderSlip({ order, storeName, onClose }) {
                 </span>
               )}
             </div>
-            <div className="text-sm font-mono text-[#5022C3] mt-1 bg-purple-50 inline-block px-2 py-0.5 rounded">
+            <div className="text-sm font-mono text-[#5022C3] mt-1 bg-slate-50 inline-block px-2 py-0.5 rounded">
               #{orderShortId(order)}
             </div>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => window.print()}
-              className="p-2.5 text-[#5022C3] bg-purple-50 hover:bg-purple-100 rounded-full flex items-center gap-2 sm:px-4 font-semibold text-sm"
+              className="p-2.5 text-[#5022C3] bg-slate-50 hover:bg-slate-100 rounded-full flex items-center gap-2 sm:px-4 font-semibold text-sm"
             >
               <Printer className="w-4 h-4" />
               <span className="hidden sm:inline">Print Slip</span>
@@ -141,7 +141,7 @@ export default function OrderSlip({ order, storeName, onClose }) {
                             {(item.color || item.size) && (
                               <div className="flex flex-wrap gap-1.5 mt-1">
                                 {item.color && (
-                                  <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                                  <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-50 text-slate-700 border border-slate-200">
                                     Color: {item.color}
                                   </span>
                                 )}

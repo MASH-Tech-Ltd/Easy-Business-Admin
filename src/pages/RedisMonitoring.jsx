@@ -433,7 +433,7 @@ export default function RedisMonitoring() {
               <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
                 <span>PROCESS RSS MEMORY</span>
                 <div className="flex items-center gap-1">
-                  <Database className="w-4 h-4 text-purple-500" />
+                  <Database className="w-4 h-4 text-slate-500" />
                   <InfoButton infoKey="processRss" />
                 </div>
               </div>

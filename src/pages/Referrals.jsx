@@ -374,7 +374,7 @@ export default function Referrals() {
             </h3>
             <span className="text-[10px] xs:text-xs text-slate-400 mt-0.5 inline-block truncate">Active & merchant</span>
           </div>
-          <div className="p-2 xs:p-3 bg-blue-50 text-blue-600 rounded-xl shrink-0 ml-1.5">
+          <div className="p-2 xs:p-3 bg-slate-50 border border-slate-200 text-slate-600 rounded-xl shrink-0 ml-1.5">
             <Tag className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6" />
           </div>
         </div>
@@ -385,12 +385,12 @@ export default function Referrals() {
             <p className="text-[10px] xs:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
               Active Codes
             </p>
-            <h3 className="text-lg xs:text-xl sm:text-2xl font-bold text-emerald-600 mt-0.5 xs:mt-1">
+            <h3 className="text-lg xs:text-xl sm:text-2xl font-bold text-slate-900 mt-0.5 xs:mt-1">
               {stats.activeCodes || 0}
             </h3>
-            <span className="text-[10px] xs:text-xs text-emerald-600/80 mt-0.5 inline-block truncate">Available to redeem</span>
+            <span className="text-[10px] xs:text-xs text-slate-400 mt-0.5 inline-block truncate">Available to redeem</span>
           </div>
-          <div className="p-2 xs:p-3 bg-emerald-50 text-emerald-600 rounded-xl shrink-0 ml-1.5">
+          <div className="p-2 xs:p-3 bg-slate-50 border border-slate-200 text-slate-600 rounded-xl shrink-0 ml-1.5">
             <CheckCircle2 className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6" />
           </div>
         </div>
@@ -406,7 +406,7 @@ export default function Referrals() {
             </h3>
             <span className="text-[10px] xs:text-xs text-slate-400 mt-0.5 inline-block truncate">Registered merchants</span>
           </div>
-          <div className="p-2 xs:p-3 bg-purple-50 text-purple-600 rounded-xl shrink-0 ml-1.5">
+          <div className="p-2 xs:p-3 bg-slate-50 border border-slate-200 text-slate-600 rounded-xl shrink-0 ml-1.5">
             <Users className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6" />
           </div>
         </div>
@@ -417,12 +417,12 @@ export default function Referrals() {
             <p className="text-[10px] xs:text-xs font-semibold text-slate-500 uppercase tracking-wider truncate">
               Per Subscription
             </p>
-            <h3 className="text-lg xs:text-xl sm:text-2xl font-bold text-amber-600 mt-0.5 xs:mt-1 truncate">
+            <h3 className="text-lg xs:text-xl sm:text-2xl font-bold text-slate-900 mt-0.5 xs:mt-1 truncate">
               20 - 100 Pts
             </h3>
-            <span className="text-[10px] xs:text-xs text-amber-600/80 mt-0.5 inline-block truncate">100 pts 1-yr / 20 pts mo</span>
+            <span className="text-[10px] xs:text-xs text-slate-400 mt-0.5 inline-block truncate">100 pts 1-yr / 20 pts mo</span>
           </div>
-          <div className="p-2 xs:p-3 bg-amber-50 text-amber-600 rounded-xl shrink-0 ml-1.5">
+          <div className="p-2 xs:p-3 bg-slate-50 border border-slate-200 text-slate-600 rounded-xl shrink-0 ml-1.5">
             <Coins className="w-4 h-4 xs:w-5 xs:h-5 sm:w-6 sm:h-6" />
           </div>
         </div>
@@ -601,8 +601,8 @@ export default function Referrals() {
                               {item.discountValue || 10}{item.discountType === "fixed" ? "৳" : "%"} Off 1st Sub
                             </span>
                           ) : item.offerType === "both" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200/60">
-                              <Sparkles className="w-3 h-3 text-purple-600" />
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-50 text-slate-700 border border-slate-200/60">
+                              <Sparkles className="w-3 h-3 text-slate-600" />
                               +{item.extraDays}d & {item.discountValue || 10}{item.discountType === "fixed" ? "৳" : "%"} Off
                             </span>
                           ) : (

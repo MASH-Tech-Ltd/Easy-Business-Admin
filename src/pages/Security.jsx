@@ -181,7 +181,7 @@ export default function Security() {
       return 'bg-blue-50 text-blue-700 border border-blue-200';
     }
     if (roleLower.includes('merchant')) {
-      return 'bg-purple-50 text-purple-700 border border-purple-200';
+      return 'bg-slate-50 text-slate-700 border border-slate-200';
     }
     if (roleLower.includes('customer')) {
       return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -308,7 +308,7 @@ export default function Security() {
                       {formatDate(ip.blockedAt)}
                     </td>
                     <td className="px-6 py-4">
-                      <span className="px-2.5 py-1 bg-purple-50 text-purple-600 rounded-md text-xs font-medium border border-purple-100">
+                      <span className="px-2.5 py-1 bg-slate-50 text-slate-600 rounded-md text-xs font-medium border border-slate-100">
                         {ip.expiresAt ? formatDate(ip.expiresAt) : 'Permanent'}
                       </span>
                     </td>
@@ -529,7 +529,7 @@ export default function Security() {
 
       {/* Manual Block Modal */}
       {isBlockModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60  p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
             <div className="flex items-center justify-between p-4 border-b border-slate-100">
               <h3 className="font-bold text-slate-800 flex items-center gap-2">
@@ -576,7 +576,7 @@ export default function Security() {
 
       {/* Log Details Modal */}
       {selectedLog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B231D]/80 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B231D]/80  p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
             <div className="flex items-center justify-between p-4 bg-[#3D261A] text-white">
               <h3 className="font-bold flex items-center gap-2">
@@ -612,7 +612,7 @@ export default function Security() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-white border border-slate-200 rounded-xl p-4">
                   <label className="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-widest">Requested From</label>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-medium border border-purple-100 mt-1">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 text-slate-700 text-xs font-medium border border-slate-100 mt-1">
                     <Globe className="w-3.5 h-3.5"/> {selectedLog.requestedFrom}
                   </div>
                 </div>

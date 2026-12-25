@@ -13,7 +13,7 @@ const StatusBadge = ({ status }) => {
   const map = {
     delivered:  { bg: 'bg-emerald-100', text: 'text-emerald-700', dot: 'bg-emerald-500' },
     shipped:    { bg: 'bg-blue-100',    text: 'text-blue-700',    dot: 'bg-blue-500'    },
-    confirmed:  { bg: 'bg-indigo-100',  text: 'text-indigo-700',  dot: 'bg-indigo-500'  },
+    confirmed:  { bg: 'bg-slate-100',  text: 'text-slate-700',  dot: 'bg-slate-500'  },
     cancelled:  { bg: 'bg-red-100',     text: 'text-red-700',     dot: 'bg-red-500'     },
     pending:    { bg: 'bg-amber-100',   text: 'text-amber-700',   dot: 'bg-amber-400'   },
   };
@@ -32,7 +32,7 @@ const ErrorTypeBadge = ({ type }) => {
     AUTH_ERROR:       { bg: 'bg-red-100',    text: 'text-red-700',    Icon: ShieldAlert,   label: 'Auth Error' },
     NO_CONFIG:        { bg: 'bg-orange-100', text: 'text-orange-700', Icon: AlertTriangle,  label: 'No Config' },
     NO_PROVIDER:      { bg: 'bg-amber-100',  text: 'text-amber-700',  Icon: AlertTriangle,  label: 'No Provider' },
-    UNKNOWN_PROVIDER: { bg: 'bg-purple-100', text: 'text-purple-700', Icon: Info,           label: 'Unknown Provider' },
+    UNKNOWN_PROVIDER: { bg: 'bg-slate-100', text: 'text-slate-700', Icon: Info,           label: 'Unknown Provider' },
     TRACKING_ERROR:   { bg: 'bg-rose-100',   text: 'text-rose-700',   Icon: XCircle,        label: 'Track Error' },
     NO_STATUS_CHANGE: { bg: 'bg-slate-100',  text: 'text-slate-600',  Icon: SkipForward,    label: 'No Change' },
   };
@@ -49,7 +49,7 @@ const ErrorTypeBadge = ({ type }) => {
 const ProviderBadge = ({ provider }) => {
   const map = {
     steadfast: { bg: 'bg-green-100',  text: 'text-green-800'  },
-    pathao:    { bg: 'bg-violet-100', text: 'text-violet-800' },
+    pathao:    { bg: 'bg-slate-100', text: 'text-slate-800' },
     redx:      { bg: 'bg-red-100',    text: 'text-red-800'    },
   };
   const c = map[provider?.toLowerCase()] || { bg: 'bg-slate-100', text: 'text-slate-700' };
@@ -61,24 +61,16 @@ const ProviderBadge = ({ provider }) => {
 };
 
 // ─── Stat Card ───────────────────────────────────────────────────────────────
-const StatCard = ({ icon: Icon, label, value, sub, color }) => {
-  const colors = {
-    blue:    { card: 'border-blue-200 bg-blue-50',       icon: 'bg-blue-600',    val: 'text-blue-700'    },
-    green:   { card: 'border-emerald-200 bg-emerald-50', icon: 'bg-emerald-600', val: 'text-emerald-700' },
-    orange:  { card: 'border-orange-200 bg-orange-50',   icon: 'bg-orange-500',  val: 'text-orange-700'  },
-    red:     { card: 'border-red-200 bg-red-50',         icon: 'bg-red-500',     val: 'text-red-700'     },
-    slate:   { card: 'border-slate-200 bg-slate-50',     icon: 'bg-slate-600',   val: 'text-slate-700'   },
-  };
-  const c = colors[color] || colors.slate;
+const StatCard = ({ icon: Icon, label, value, sub }) => {
   return (
-    <div className={`rounded-2xl border p-5 flex items-center gap-4 ${c.card}`}>
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${c.icon}`}>
-        <Icon className="w-6 h-6 text-white" />
+    <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <div className="text-xs font-medium text-slate-500 truncate">{label}</div>
+        <div className="text-xl sm:text-2xl font-bold text-slate-900 tabular-nums mt-0.5">{value}</div>
+        {sub && <div className="text-[11px] text-slate-400 mt-0.5 truncate">{sub}</div>}
       </div>
-      <div>
-        <div className={`text-2xl font-bold ${c.val}`}>{value}</div>
-        <div className="text-sm font-medium text-slate-600">{label}</div>
-        {sub && <div className="text-xs text-slate-400 mt-0.5">{sub}</div>}
+      <div className="w-9 h-9 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center shrink-0">
+        <Icon className="w-4 h-4" />
       </div>
     </div>
   );
@@ -321,7 +313,7 @@ export default function CourierSync() {
       {/* ── Header ── */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full sm:w-auto">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow">
+          <div className="w-11 h-11 rounded-xl bg-slate-900 flex items-center justify-center">
             <Truck className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -357,7 +349,7 @@ export default function CourierSync() {
             id="btn-trigger-courier-sync"
             onClick={handleSync}
             disabled={syncing}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold shadow hover:from-blue-700 hover:to-indigo-700 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
             {syncing ? 'Syncing...' : 'Sync Courier Now'}
@@ -512,7 +504,7 @@ export default function CourierSync() {
                           <tr key={i} className="hover:bg-slate-50 transition-colors">
                             <td className="px-5 py-3.5">
                               <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shrink-0">
+                                <div className="w-7 h-7 rounded-lg bg-slate-900 flex items-center justify-center shrink-0">
                                   <Store className="w-3.5 h-3.5 text-white" />
                                 </div>
                                 <span className="text-sm font-medium text-slate-800">{d.merchantName}</span>
@@ -731,7 +723,7 @@ export default function CourierSync() {
 
       {/* ── Custom Delete Modal ── */}
       {deleteModalId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 ">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="p-6">
               <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mb-4 mx-auto">

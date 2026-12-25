@@ -224,11 +224,11 @@ export default function AiAutofillAnalytics() {
             disabled={togglingBeta}
             className={`px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border inline-flex items-center gap-1.5 transition-colors ${
               data?.config?.showBetaBadge !== false
-                ? 'bg-purple-50 hover:bg-purple-100 text-purple-800 border-purple-200'
+                ? 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
             }`}
           >
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-600 text-white">
+            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-600 text-white">
               BETA
             </span>
             {data?.config?.showBetaBadge !== false ? 'Badge: Shown' : 'Badge: Hidden'}

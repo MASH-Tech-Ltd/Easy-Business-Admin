@@ -15,7 +15,7 @@ export default function ModalShell({ title, subtitle, onClose, toolbar, footer, 
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-[60] bg-slate-900/60  flex items-center justify-center p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}
     >
       <div className={`bg-white rounded-2xl w-full ${size} h-[80vh] max-h-[680px] flex flex-col shadow-2xl overflow-hidden`}>

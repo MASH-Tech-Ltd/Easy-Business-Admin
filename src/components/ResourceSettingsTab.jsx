@@ -600,7 +600,7 @@ export default function ResourceSettingsTab() {
                       <button
                         type="button"
                         onClick={() => startEditPkg(pkg)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold cursor-pointer"
                       >
                         <Edit2 className="w-3.5 h-3.5" /> Edit Limits
                       </button>
@@ -751,7 +751,7 @@ export default function ResourceSettingsTab() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-slate-800 text-sm">{a.name}</span>
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold">
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">
                           {CATEGORY_LABELS[a.category] || a.category}
                         </span>
                       </div>
@@ -782,9 +782,7 @@ export default function ResourceSettingsTab() {
                     <button
                       type="button"
                       onClick={() => toggleAddonActive(a)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
-                        a.isActive ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'
-                      }`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
                     >
                       <Power className="w-3.5 h-3.5" /> {a.isActive ? 'Deactivate' : 'Activate'}
                     </button>
