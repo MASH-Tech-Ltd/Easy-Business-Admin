@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import api from '../utils/api';
+import { compressImageToWebp } from '../utils/imageCompressor';
 
 export default function AdminProfile() {
   const [user, setUser] = useState({
@@ -69,6 +70,21 @@ export default function AdminProfile() {
     }
 
     fetch2FAStatus();
+
+    const syncFromStorage = () => {
+      try {
+        const latestStr = localStorage.getItem('user');
+        if (latestStr) {
+          const latest = JSON.parse(latestStr);
+          const latestAvatar = latest.avatar?.secure_url || latest.avatar || null;
+          if (latestAvatar) {
+            setUser((prev) => ({ ...prev, avatar: latestAvatar }));
+          }
+        }
+      } catch {}
+    };
+    window.addEventListener('profileUpdated', syncFromStorage);
+    return () => window.removeEventListener('profileUpdated', syncFromStorage);
   }, []);
 
   const fetch2FAStatus = async () => {
@@ -82,10 +98,14 @@ export default function AdminProfile() {
     }
   };
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const file = e.target.files[0];
     if (file) {
-      setSelectedFile(file);
+      const webpFile = await compressImageToWebp(file, {
+        maxDimension: 400,
+        quality: 0.85,
+      });
+      setSelectedFile(webpFile);
       setShowConfirmModal(true);
     }
   };
@@ -96,8 +116,10 @@ export default function AdminProfile() {
 
     const toastId = toast.loading('Uploading profile picture, please wait...');
 
+    let optimisticUrl = '';
     const reader = new FileReader();
     reader.onloadend = () => {
+      optimisticUrl = reader.result;
       setUser(prev => ({ ...prev, avatar: reader.result }));
     };
     reader.readAsDataURL(selectedFile);
@@ -117,7 +139,11 @@ export default function AdminProfile() {
         const storedUserStr = localStorage.getItem('user');
         if (storedUserStr) {
           const storedUser = JSON.parse(storedUserStr);
-          storedUser.avatar = updatedUser.avatar;
+          if (!updatedUser?.avatarUploadPending && updatedUser?.avatar) {
+            storedUser.avatar = updatedUser.avatar;
+          } else if (optimisticUrl) {
+            storedUser.avatar = { secure_url: optimisticUrl };
+          }
           localStorage.setItem('user', JSON.stringify(storedUser));
           window.dispatchEvent(new Event('profileUpdated'));
         }

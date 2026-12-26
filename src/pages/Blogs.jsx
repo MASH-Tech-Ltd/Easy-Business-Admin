@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import api from "../utils/api";
 import { toast } from "react-toastify";
 import { useSocket } from "../context/SocketContext";
+import { compressImageToWebp } from "../utils/imageCompressor";
 import VisualNotepadEditor from "../components/VisualNotepadEditor";
 import {
   FileText,
@@ -72,7 +73,7 @@ export default function Blogs() {
   const [imagePreview, setImagePreview] = useState("");
   const fileInputRef = useRef(null);
 
-  const handleImageFileChange = (e) => {
+  const handleImageFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -86,13 +87,18 @@ export default function Blogs() {
       return;
     }
 
+    const webpCover = await compressImageToWebp(file, {
+      maxDimension: 1600,
+      quality: 0.82,
+    });
+
     if (imagePreview && imagePreview.startsWith("blob:")) {
       URL.revokeObjectURL(imagePreview);
     }
 
-    setImageFile(file);
-    setImagePreview(URL.createObjectURL(file));
-    toast.info("Image selected! It will be uploaded to backend when you save.", { autoClose: 2500 });
+    setImageFile(webpCover);
+    setImagePreview(URL.createObjectURL(webpCover));
+    toast.info("Image optimized to WebP! It will upload when you save.", { autoClose: 2500 });
   };
 
   const handleRemoveImage = () => {

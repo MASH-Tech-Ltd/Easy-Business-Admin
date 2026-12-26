@@ -91,8 +91,28 @@ export const SocketProvider = ({ children }) => {
         joinRooms();
       }
 
+      const onUserAvatarUpdated = (payload) => {
+        if (payload?.avatar && typeof window !== 'undefined') {
+          try {
+            const raw = localStorage.getItem('user');
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (!payload.userId || String(parsed._id) === String(payload.userId)) {
+                parsed.avatar = payload.avatar;
+                localStorage.setItem('user', JSON.stringify(parsed));
+                window.dispatchEvent(new Event('profileUpdated'));
+              }
+            }
+          } catch {}
+        }
+      };
+
+      currentSocket.off('connect', onConnect);
+      currentSocket.off('disconnect', onDisconnect);
+      currentSocket.off('user_avatar_updated', onUserAvatarUpdated);
       currentSocket.on('connect', onConnect);
       currentSocket.on('disconnect', onDisconnect);
+      currentSocket.on('user_avatar_updated', onUserAvatarUpdated);
     };
 
     checkAuthAndConnect();
