@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Settings, Save, Globe, Mail, Shield, Server, RefreshCw, Activity, Lock, AlertTriangle, Wallet, Plus, Trash, Check, X, ArrowUp, ArrowDown, ChevronUp, ChevronDown, ExternalLink, Eye, Palette, Sparkles, Link as LinkIcon, Zap, Store, Truck, Share2, Info, Users, HelpCircle, BookOpen, Video, Play, HardDrive, Bell } from 'lucide-react';
+import { Settings, Save, Globe, Mail, Shield, Server, RefreshCw, Activity, Lock, AlertTriangle, Wallet, Plus, Trash, Check, X, ArrowUp, ArrowDown, ChevronUp, ChevronDown, ExternalLink, Eye, Palette, Sparkles, Link as LinkIcon, Zap, Store, Truck, Share2, Info, Users, HelpCircle, BookOpen, Video, Play, HardDrive, Bell, Copy, Power } from 'lucide-react';
 import ResourceSettingsTab from '../components/ResourceSettingsTab';
 import FcmSettingsTab from '../components/FcmSettingsTab';
 import { toast } from 'react-toastify';
 import api from '../utils/api';
 import { MFSLogo } from '../components/MFSLogo';
 import ConfirmModal from '../components/ConfirmModal';
+import { useSocket } from '../context/SocketContext';
 
 const DEFAULT_DEMO_VIDEOS = [
   { pageId: 'dashboard', pageName: 'Dashboard', path: '/dashboard', section: 'Main', youtubeUrl: '', isActive: true, title: 'Dashboard Overview & Metrics', description: 'Learn how to monitor store performance, key metrics and sales overview.' },
@@ -182,6 +183,16 @@ export default function GlobalSettings() {
   });
 
   const [demoStoresStatus, setDemoStoresStatus] = useState({});
+  const [showcaseStores, setShowcaseStores] = useState([]);
+  const [demoPassword, setDemoPassword] = useState('Demo@1234!5235623');
+  const [seedingShowcaseKey, setSeedingShowcaseKey] = useState(null);
+  const [isSeedingAllShowcase, setIsSeedingAllShowcase] = useState(false);
+  const [seedProgress, setSeedProgress] = useState(null);
+  const seedToastRef = useRef(null);
+  const { socket } = useSocket();
+  const [deletingShowcaseKey, setDeletingShowcaseKey] = useState(null);
+  const [isDeletingAllShowcase, setIsDeletingAllShowcase] = useState(false);
+  const [updatingShowcaseKey, setUpdatingShowcaseKey] = useState(null);
 
   const [platformTracking, setPlatformTracking] = useState({
     googleAnalytics: { enabled: false, measurementId: '' },
@@ -357,6 +368,12 @@ export default function GlobalSettings() {
           statusMap[s.themeId] = s;
         });
         setDemoStoresStatus(statusMap);
+        if (Array.isArray(statusRes.value.data.data.showcaseStores)) {
+          setShowcaseStores(statusRes.value.data.data.showcaseStores);
+        }
+        if (statusRes.value.data.data.demoPassword) {
+          setDemoPassword(statusRes.value.data.data.demoPassword);
+        }
         if (statusRes.value.data.data.themePreviews) {
           setThemePreviews(prev => ({
             ...prev,
@@ -740,6 +757,244 @@ export default function GlobalSettings() {
     } finally {
       setIsDeletingAll(false);
       setConfirmModal(prev => ({ ...prev, isOpen: false, isLoading: false }));
+    }
+  };
+
+  useEffect(() => {
+    if (!socket) return;
+    const handleSeedProgress = (payload) => {
+      if (!payload) return;
+      setSeedProgress(payload);
+
+      if (payload.status === 'running') {
+        if (seedToastRef.current) {
+          toast.update(seedToastRef.current, {
+            render: `Seeding ${payload.percent ?? 0}% — ${payload.stage || 'Working...'}`,
+            isLoading: true,
+          });
+        }
+      } else if (payload.status === 'done') {
+        if (seedToastRef.current) {
+          toast.update(seedToastRef.current, {
+            render: payload.stage || 'Seeding completed (100%)!',
+            type: 'success',
+            isLoading: false,
+            autoClose: 4500,
+          });
+          seedToastRef.current = null;
+        } else {
+          toast.success(payload.stage || 'Seeding completed (100%)!');
+        }
+        setSeedingShowcaseKey(null);
+        setIsSeedingAllShowcase(false);
+        fetchGlobalSettings();
+        setTimeout(() => setSeedProgress(null), 2000);
+      } else if (payload.status === 'error') {
+        if (seedToastRef.current) {
+          toast.update(seedToastRef.current, {
+            render: payload.error || payload.stage || 'Seeding failed',
+            type: 'error',
+            isLoading: false,
+            autoClose: 5000,
+          });
+          seedToastRef.current = null;
+        } else {
+          toast.error(payload.error || 'Seeding failed');
+        }
+        setSeedingShowcaseKey(null);
+        setIsSeedingAllShowcase(false);
+        setSeedProgress(null);
+      }
+    };
+
+    socket.on('seed_progress', handleSeedProgress);
+    return () => {
+      socket.off('seed_progress', handleSeedProgress);
+    };
+  }, [socket]);
+
+  // Bangladesh Client Showcase Demo Stores Handlers (10 Categories, 100 Products Each)
+  const handleSeedShowcaseStore = async (presetKey, subdomain, themeId) => {
+    const toastId = toast.loading(`Starting ${presetKey} showcase store (0%)...`);
+    seedToastRef.current = toastId;
+    try {
+      setSeedingShowcaseKey(presetKey);
+      setSeedProgress({ scope: 'showcase_single', presetKey, percent: 5, stage: 'Starting...', status: 'running' });
+      const res = await api.post('/seed/generate-demo-store', { presetKey, subdomain, themeId, async: true });
+      if (res.status === 202) {
+        // Handled asynchronously via Socket.IO seed_progress listener
+        return;
+      }
+      if (res.status >= 200 && res.status < 300) {
+        toast.update(toastId, {
+          render: res.data?.message || 'Showcase demo store seeded with 10 categories & 100 products!',
+          type: 'success',
+          isLoading: false,
+          autoClose: 4000,
+        });
+        seedToastRef.current = null;
+        setSeedingShowcaseKey(null);
+        setSeedProgress(null);
+        fetchGlobalSettings();
+      }
+    } catch (err) {
+      toast.update(toastId, {
+        render: err.response?.data?.message || err.message || 'Failed to seed showcase store',
+        type: 'error',
+        isLoading: false,
+        autoClose: 5000,
+      });
+      seedToastRef.current = null;
+      setSeedingShowcaseKey(null);
+      setSeedProgress(null);
+    }
+  };
+
+  const handleSeedAllShowcaseStores = async () => {
+    const toastId = toast.loading('Starting bulk seed for 14 showcase stores (0%)...');
+    seedToastRef.current = toastId;
+    try {
+      setIsSeedingAllShowcase(true);
+      setSeedProgress({ scope: 'showcase_all', percent: 2, stage: 'Starting 0/14 stores...', status: 'running', completedStores: 0, totalStores: 14 });
+      const res = await api.post('/seed/generate-all-showcase-stores', { async: true });
+      if (res.status === 202) {
+        // Handled asynchronously via Socket.IO seed_progress listener
+        return;
+      }
+      if (res.status >= 200 && res.status < 300) {
+        toast.update(toastId, {
+          render: res.data?.message || 'All 14 showcase stores seeded (100 products each)!',
+          type: 'success',
+          isLoading: false,
+          autoClose: 5000,
+        });
+        seedToastRef.current = null;
+        setIsSeedingAllShowcase(false);
+        setSeedProgress(null);
+        fetchGlobalSettings();
+      }
+    } catch (err) {
+      toast.update(toastId, {
+        render: err.response?.data?.message || err.message || 'Failed to seed showcase stores',
+        type: 'error',
+        isLoading: false,
+        autoClose: 5000,
+      });
+      seedToastRef.current = null;
+      setIsSeedingAllShowcase(false);
+      setSeedProgress(null);
+    }
+  };
+
+  const handleUpdateShowcaseSettings = async (presetKey, subdomain, updates) => {
+    try {
+      setUpdatingShowcaseKey(presetKey);
+      const res = await api.patch('/seed/demo-store-settings', {
+        presetKey,
+        subdomain,
+        ...updates,
+      });
+      if (res.status >= 200 && res.status < 300) {
+        toast.success(res.data?.message || 'Demo store updated!');
+        fetchGlobalSettings();
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update demo store');
+    } finally {
+      setUpdatingShowcaseKey(null);
+    }
+  };
+
+  const promptDeleteShowcaseStore = (presetKey, subdomain, name) => {
+    setConfirmModal({
+      isOpen: true,
+      title: `Delete Showcase Demo Store (${name})?`,
+      message: (
+        <span>
+          Are you sure you want to delete <strong className="text-slate-900 font-semibold">{name}</strong> (<code className="font-mono font-bold text-slate-600 bg-slate-50 border border-slate-100 px-1.5 py-0.5 rounded">{subdomain}</code>)?
+        </span>
+      ),
+      details: 'All 10 categories, 100 demo products, and the demo tenant will be permanently deleted.',
+      confirmText: 'Yes, Delete Store',
+      cancelText: 'Cancel',
+      variant: 'danger',
+      isLoading: false,
+      onConfirm: async () => {
+        setConfirmModal(prev => ({ ...prev, isLoading: true }));
+        const toastId = toast.loading(`Deleting ${name}...`);
+        try {
+          setDeletingShowcaseKey(presetKey);
+          const res = await api.delete('/seed/delete-demo-store', { data: { presetKey, subdomain } });
+          if (res.status >= 200 && res.status < 300) {
+            toast.update(toastId, {
+              render: res.data?.message || `${name} deleted successfully!`,
+              type: 'success',
+              isLoading: false,
+              autoClose: 3500,
+            });
+            fetchGlobalSettings();
+          }
+        } catch (err) {
+          toast.update(toastId, {
+            render: err.response?.data?.message || 'Failed to delete showcase store',
+            type: 'error',
+            isLoading: false,
+            autoClose: 4500,
+          });
+        } finally {
+          setDeletingShowcaseKey(null);
+          setConfirmModal(prev => ({ ...prev, isOpen: false, isLoading: false }));
+        }
+      },
+    });
+  };
+
+  const promptDeleteAllShowcaseStores = () => {
+    setConfirmModal({
+      isOpen: true,
+      title: 'Delete ALL 14 Bangladesh Showcase Stores?',
+      message: 'This will delete all 14 client showcase demo stores (140 categories, 1,400 products).',
+      details: 'Your theme preview stores (store1–store6) will not be affected.',
+      confirmText: 'Yes, Clear All Showcase',
+      cancelText: 'Cancel',
+      variant: 'danger',
+      isLoading: false,
+      onConfirm: async () => {
+        setConfirmModal(prev => ({ ...prev, isLoading: true }));
+        const toastId = toast.loading('Deleting all showcase demo stores...');
+        try {
+          setIsDeletingAllShowcase(true);
+          const res = await api.delete('/seed/delete-all-showcase-stores');
+          if (res.status >= 200 && res.status < 300) {
+            toast.update(toastId, {
+              render: res.data?.message || 'All showcase stores deleted!',
+              type: 'success',
+              isLoading: false,
+              autoClose: 3500,
+            });
+            fetchGlobalSettings();
+          }
+        } catch (err) {
+          toast.update(toastId, {
+            render: err.response?.data?.message || 'Failed to delete showcase stores',
+            type: 'error',
+            isLoading: false,
+            autoClose: 4500,
+          });
+        } finally {
+          setIsDeletingAllShowcase(false);
+          setConfirmModal(prev => ({ ...prev, isOpen: false, isLoading: false }));
+        }
+      },
+    });
+  };
+
+  const copyToClipboard = async (text, label) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`${label} copied!`);
+    } catch {
+      toast.error('Failed to copy');
     }
   };
 
@@ -2057,6 +2312,248 @@ export default function GlobalSettings() {
                   ))}
                 </div>
               )}
+
+              {/* Bangladesh Client Showcase Demo Stores (10 Categories • 100 Products Each) */}
+              <div className="pt-8 mt-6 border-t border-slate-200 space-y-5">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                  <div className="flex items-start gap-3">
+                    <div className="p-2.5 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-200">
+                      <Sparkles className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-bold text-slate-800">
+                        Bangladesh Client Showcase Demo Stores (10 Categories • 100 Products Each)
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        14 industry-specific Bangladesh e-commerce demos (Organic/Ghorer Bazar, Supermarket, Medicine, Electronics Parts/Circuit, Attar & Perfume, Mobile, Women/Men Fashion, Gadgets, Beauty, Home & Kids, Books & Gifts, Sports & Gym) ready for client presentations.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <button
+                      type="button"
+                      disabled={isSeedingAllShowcase || Boolean(seedingShowcaseKey) || isDeletingAllShowcase || Boolean(deletingShowcaseKey)}
+                      onClick={handleSeedAllShowcaseStores}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-lg flex items-center gap-2 transition-colors disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                    >
+                      {isSeedingAllShowcase ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+                      <span>
+                        {isSeedingAllShowcase
+                          ? `Seeding ${seedProgress?.scope === 'showcase_all' ? `${seedProgress.percent ?? 0}%` : '...'}`
+                          : 'Seed All 14 Showcase Stores'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={isSeedingAllShowcase || Boolean(seedingShowcaseKey) || isDeletingAllShowcase || Boolean(deletingShowcaseKey)}
+                      onClick={promptDeleteAllShowcaseStores}
+                      className="bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 text-xs font-bold px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 transition-all disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                    >
+                      {isDeletingAllShowcase ? <RefreshCw className="w-3.5 h-3.5 animate-spin text-red-600" /> : <Trash className="w-3.5 h-3.5 text-red-500" />}
+                      <span>{isDeletingAllShowcase ? 'Clearing...' : 'Clear Showcase'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {seedProgress && (
+                  <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+                    <div className="flex items-center justify-between text-xs font-semibold text-emerald-900 mb-1.5">
+                      <span>{seedProgress.stage || 'Seeding in progress...'}</span>
+                      <span className="font-mono font-bold">{seedProgress.percent ?? 0}%</span>
+                    </div>
+                    <div className="w-full h-2 bg-emerald-100 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-emerald-600 transition-all duration-300"
+                        style={{ width: `${Math.min(100, Math.max(0, seedProgress.percent ?? 0))}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-4">
+                  {(showcaseStores.length > 0
+                    ? showcaseStores
+                    : [
+                        { presetKey: 'organic-bazar', subdomain: 'organicbazar', name: 'Ghorer Bazar Organic', nicheLabel: 'Organic & Ghorer Bazar', primaryColor: '#15803d', themeId: 'design-01', description: 'Pure Sundarban honey, cold-pressed mustard oil, A2 deshi ghee, dates, and chemical-free groceries.' },
+                        { presetKey: 'bd-fashion', subdomain: 'deshifashion', name: 'Deshi Fashion House', nicheLabel: 'Fashion & Boutique BD', primaryColor: '#111827', themeId: 'design-06', description: 'Handcrafted Panjabi, Tangail & Jamdani Sarees, Three-Piece Kurtis, Modest Borkas & Footwear.' },
+                        { presetKey: 'bd-gadgets', subdomain: 'bdgadgets', name: 'BD Gadgets Hub', nicheLabel: 'Gadgets & Accessories BD', primaryColor: '#0284c7', themeId: 'design-03', description: 'TWS earbuds, AMOLED smartwatches, fast GaN chargers, power banks & gaming gear.' },
+                        { presetKey: 'bd-beauty', subdomain: 'glowbd', name: 'GlowBD Beauty & Care', nicheLabel: 'Beauty & Skincare BD', primaryColor: '#be185d', themeId: 'design-05', description: 'Authentic Korean & Japanese skincare, serums, sunscreens, haircare & bridal makeup.' },
+                        { presetKey: 'bd-homekids', subdomain: 'ghorsajai', name: 'GhorSajai Home & Kids', nicheLabel: 'Home, Kitchen & Kids BD', primaryColor: '#0f766e', themeId: 'design-02', description: 'Kitchen appliances, cookware, cotton bedsheets, Islamic gifts & baby/kids essentials.' },
+                        { presetKey: 'bd-perfume', subdomain: 'attarbd', name: 'Sunnah & Royal Perfumes', nicheLabel: 'Attar & Perfume BD', primaryColor: '#78350f', themeId: 'design-05', description: 'Authentic Arabian Oud attars, French-inspired EDPs, Kasturi musk, Bakhoor & gift boxes.' },
+                        { presetKey: 'bd-mobile', subdomain: 'phonebazar', name: 'PhoneBazar BD', nicheLabel: 'Mobile & Smartphones BD', primaryColor: '#1d4ed8', themeId: 'design-04', description: 'Official iPhone, Samsung Galaxy, Xiaomi, Pixel, OnePlus & tablets across Bangladesh.' },
+                        { presetKey: 'bd-women', subdomain: 'nariboutique', name: 'Nari Boutique BD', nicheLabel: 'Women’s Fashion BD', primaryColor: '#9d174d', themeId: 'design-06', description: 'Jamdani & Tangail Sarees, Lawn Three-Piece, Modest Borka, Handbags, Jewelry & Heels.' },
+                        { presetKey: 'bd-men', subdomain: 'mardanabd', name: 'Mardana Men’s Wear', nicheLabel: 'Men’s Fashion BD', primaryColor: '#1e293b', themeId: 'design-03', description: 'Cotton Panjabi, Oxford Shirts, Denim & Chinos, Blazers, Leather Shoes & Watches.' },
+                        { presetKey: 'bd-books-gifts', subdomain: 'boighorbd', name: 'Boighor & Gift Bazar', nicheLabel: 'Books, Stationery & Gifts BD', primaryColor: '#4338ca', themeId: 'design-01', description: 'Bangla & Islamic books, BCS guides, journals, art supplies & birthday gift hampers.' },
+                        { presetKey: 'bd-supermarket', subdomain: 'superbazar', name: 'ShwapnoBazar Super Shop', nicheLabel: 'Supermarket & Grocery BD', primaryColor: '#0d9488', themeId: 'design-02', description: 'Monthly grocery, rice, cooking oil, dairy, snacks, frozen foods & household essentials.' },
+                        { presetKey: 'bd-medicine', subdomain: 'shebapharma', name: 'Sheba Pharmacy BD', nicheLabel: 'Medicine & Pharmacy BD', primaryColor: '#0369a1', themeId: 'design-04', description: 'Authentic OTC medicines, vitamins, diabetic monitors, medical devices & baby care.' },
+                        { presetKey: 'bd-robotics-parts', subdomain: 'circuitlab', name: 'CircuitLab BD', nicheLabel: 'Electronics Parts & Circuit BD', primaryColor: '#0f172a', themeId: 'design-03', description: 'Arduino, ESP32, Raspberry Pi, sensors, motor drivers, ICs, Li-Po & soldering tools.' },
+                        { presetKey: 'bd-sports-fitness', subdomain: 'khelaghor', name: 'KhelaGhor Sports & Gym', nicheLabel: 'Sports & Fitness BD', primaryColor: '#c2410c', themeId: 'design-01', description: 'Cricket bats, footballs, turf boots, Yonex rackets, dumbbells & yoga gear.' },
+                      ]
+                  ).map((store) => (
+                    <div
+                      key={store.presetKey}
+                      className="p-5 border border-slate-200/90 rounded-2xl bg-white hover:border-emerald-300 shadow-sm transition-all flex flex-col xl:flex-row xl:items-center justify-between gap-4"
+                    >
+                      <div className="space-y-1.5 xl:w-5/12">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span
+                            className="w-3.5 h-3.5 rounded-full border border-black/10 shrink-0"
+                            style={{ backgroundColor: store.primaryColor || '#111827' }}
+                          />
+                          <h4 className="font-bold text-slate-800 text-sm tracking-tight">{store.name}</h4>
+                          <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md">
+                            {store.nicheLabel}
+                          </span>
+                          <span className="text-[10px] font-mono font-bold text-slate-700 bg-slate-50 border border-slate-200/70 px-2 py-0.5 rounded-md flex items-center gap-1">
+                            <Store className="w-3 h-3" />
+                            {store.subdomain}
+                          </span>
+                          {store.isSeeded ? (
+                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              Live ({store.categoriesCount || 10} cats • {store.productsCount || 100} prods)
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-medium text-slate-400 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md">
+                              Not Seeded
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-500">{store.description}</p>
+                        {store.isSeeded && (
+                          <div className="flex items-center gap-3 pt-1 flex-wrap text-[11px] text-slate-500">
+                            <span className="font-mono bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                              Demo Login: <strong className="text-slate-700">{store.demoEmail}</strong>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                copyToClipboard(
+                                  `Store URL: ${store.previewUrl}\nMerchant Login: ${store.demoEmail}\nPassword: ${demoPassword}`,
+                                  'Demo credentials'
+                                )
+                              }
+                              className="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 font-semibold cursor-pointer"
+                            >
+                              <Copy className="w-3 h-3" />
+                              <span>Copy Demo Info</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 xl:justify-end">
+                        {/* Theme Switcher for Client Presentation */}
+                        <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                          <Palette className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                          <select
+                            value={store.themeId || 'design-01'}
+                            disabled={!store.isSeeded || updatingShowcaseKey === store.presetKey}
+                            onChange={(e) =>
+                              handleUpdateShowcaseSettings(store.presetKey, store.subdomain, {
+                                themeId: e.target.value,
+                              })
+                            }
+                            className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none disabled:opacity-50 cursor-pointer"
+                            title="Switch storefront theme for client demo"
+                          >
+                            <option value="design-01">Design 01 (Classic)</option>
+                            <option value="design-02">Design 02 (Minimal)</option>
+                            <option value="design-03">Design 03 (Brutalist)</option>
+                            <option value="design-04">Design 04 (Clean)</option>
+                            <option value="design-05">Design 05 (Premium)</option>
+                            <option value="design-06">Design 06 (Boutique)</option>
+                          </select>
+                        </div>
+
+                        {/* Online / Offline Toggle */}
+                        {store.isSeeded && (
+                          <button
+                            type="button"
+                            disabled={updatingShowcaseKey === store.presetKey}
+                            onClick={() =>
+                              handleUpdateShowcaseSettings(store.presetKey, store.subdomain, {
+                                isOnline: !store.isOnline,
+                              })
+                            }
+                            className={`text-xs font-bold px-3 py-2 rounded-xl border flex items-center gap-1.5 transition-all cursor-pointer ${
+                              store.isOnline
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100'
+                            }`}
+                            title="Toggle store online/offline status"
+                          >
+                            <Power className="w-3.5 h-3.5" />
+                            <span>{store.isOnline ? 'Online' : 'Offline'}</span>
+                          </button>
+                        )}
+
+                        {/* Seed / Re-seed 100 Products Button */}
+                        <button
+                          type="button"
+                          disabled={Boolean(seedingShowcaseKey) || isSeedingAllShowcase || Boolean(deletingShowcaseKey) || isDeletingAllShowcase}
+                          onClick={() => handleSeedShowcaseStore(store.presetKey, store.subdomain, store.themeId)}
+                          className="bg-slate-900 hover:bg-black text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm flex items-center gap-1.5 transition-all disabled:opacity-50 whitespace-nowrap cursor-pointer"
+                        >
+                          {seedingShowcaseKey === store.presetKey ? (
+                            <RefreshCw className="w-3.5 h-3.5 animate-spin text-slate-300" />
+                          ) : (
+                            <Zap className="w-3.5 h-3.5" />
+                          )}
+                          <span>
+                            {seedingShowcaseKey === store.presetKey
+                              ? `Seeding ${seedProgress?.presetKey === store.presetKey ? `${seedProgress.percent ?? 0}%` : '...'}`
+                              : store.isSeeded
+                              ? 'Re-seed 100'
+                              : 'Seed 100 Prods'}
+                          </span>
+                        </button>
+
+                        {/* Open Live Store Button */}
+                        {store.isSeeded && store.previewUrl ? (
+                          <a
+                            href={store.previewUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>Open Demo</span>
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            className="bg-slate-100 text-slate-400 text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 flex items-center gap-1.5 cursor-not-allowed opacity-60 whitespace-nowrap"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>Not Live</span>
+                          </button>
+                        )}
+
+                        {/* Delete Showcase Store */}
+                        {store.isSeeded && (
+                          <button
+                            type="button"
+                            disabled={Boolean(seedingShowcaseKey) || isSeedingAllShowcase || Boolean(deletingShowcaseKey) || isDeletingAllShowcase}
+                            onClick={() => promptDeleteShowcaseStore(store.presetKey, store.subdomain, store.name)}
+                            className="p-2.5 rounded-xl bg-slate-50 hover:bg-red-50 text-slate-400 hover:text-red-600 border border-slate-200 hover:border-red-200 transition-all disabled:opacity-40 cursor-pointer"
+                            title={`Delete ${store.name}`}
+                          >
+                            {deletingShowcaseKey === store.presetKey ? (
+                              <RefreshCw className="w-3.5 h-3.5 animate-spin text-red-600" />
+                            ) : (
+                              <Trash className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
