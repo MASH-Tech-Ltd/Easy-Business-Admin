@@ -33,6 +33,7 @@ const Affiliates = lazy(() => import("./pages/Affiliates"));
 const AffiliateDetails = lazy(() => import("./pages/AffiliateDetails"));
 const Blogs = lazy(() => import("./pages/Blogs"));
 const Analytics = lazy(() => import("./pages/Analytics"));
+const PlatformSales = lazy(() => import("./pages/PlatformSales"));
 const MediaStorage = lazy(() => import("./pages/MediaStorage"));
 const MediaMigration = lazy(() => import("./pages/MediaMigration"));
 const ResourceAnalytics = lazy(() => import("./pages/ResourceAnalytics"));
@@ -59,6 +60,7 @@ function App() {
           >
             <Route index element={<Overview />} />
             <Route path="analytics" element={<Analytics />} />
+            <Route path="platform-sales" element={<PlatformSales />} />
             <Route path="media-storage" element={<MediaStorage />} />
             <Route path="media-migration" element={<MediaMigration />} />
             <Route path="resource-analytics" element={<ResourceAnalytics />} />

@@ -61,6 +61,8 @@ export default function Clients() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
+  const [storeType, setStoreType] = useState("real");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [sortBy, setSortBy] = useState("createdAt");
   const [sortOrder, setSortOrder] = useState("desc");
 
@@ -72,6 +74,8 @@ export default function Clients() {
     page,
     limit: 10,
     search,
+    storeType,
+    statusFilter,
     sortBy,
     sortOrder,
   });
@@ -326,39 +330,89 @@ export default function Clients() {
         })}
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-4 justify-between items-stretch sm:items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-        <div className="relative w-full sm:w-80 md:w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search clients by name or domain..."
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-sm"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-          />
-        </div>
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 w-full sm:w-auto">
-          <div className="flex-1 sm:flex-initial flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
-            <Filter className="w-4 h-4 text-slate-500" />
-            <select
-              className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none cursor-pointer w-full"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-            >
-              <option value="createdAt">Date Created</option>
-              <option value="name">Store Name</option>
-              <option value="status">Status</option>
-            </select>
+      <div className="flex flex-col gap-3 bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+        {/* Store Type Separation Tabs (Real vs Demo vs All) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="inline-flex items-center p-1 rounded-xl bg-slate-100/80 border border-slate-200/70 gap-1">
+            {[
+              { id: "real", label: "Real Stores" },
+              { id: "demo", label: "Demo Stores" },
+              { id: "all", label: "All Stores" },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setStoreType(tab.id);
+                  setPage(1);
+                }}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  storeType === tab.id
+                    ? "bg-slate-900 text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
-          <div className="flex-1 sm:flex-initial flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
-            <select
-              className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none cursor-pointer w-full"
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value)}
-            >
-              <option value="desc">Descending</option>
-              <option value="asc">Ascending</option>
-            </select>
+
+          <span className="text-xs font-medium text-slate-500">
+            Showing <strong className="text-slate-800">{meta.total}</strong> {storeType === "real" ? "real merchant stores" : storeType === "demo" ? "platform demo stores" : "total stores"}
+          </span>
+        </div>
+
+        {/* Search + Status Filter + Sort */}
+        <div className="flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center">
+          <div className="relative w-full lg:w-80 xl:w-96">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search clients by name, subdomain or domain..."
+              className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-sm"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+          </div>
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full lg:w-auto">
+            <div className="flex-1 sm:flex-initial flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+              <Filter className="w-4 h-4 text-slate-500 shrink-0" />
+              <select
+                className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none cursor-pointer w-full"
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="all">All Statuses</option>
+                <option value="expired">Expired Plan</option>
+                <option value="active_plan">Active Plan</option>
+                <option value="trial">Free Trial</option>
+                <option value="paid">Paid Plans</option>
+                <option value="online">Online Only</option>
+                <option value="offline">Offline Only</option>
+                <option value="suspended">Suspended / Inactive</option>
+              </select>
+            </div>
+            <div className="flex-1 sm:flex-initial flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+              <select
+                className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none cursor-pointer w-full"
+                value={`${sortBy}:${sortOrder}`}
+                onChange={(e) => {
+                  const [sb, so] = e.target.value.split(":");
+                  setSortBy(sb);
+                  setSortOrder(so);
+                  setPage(1);
+                }}
+              >
+                <option value="createdAt:desc">Newest First</option>
+                <option value="createdAt:asc">Oldest First</option>
+                <option value="name:asc">Name (A–Z)</option>
+                <option value="name:desc">Name (Z–A)</option>
+                <option value="status:asc">Account Status</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>

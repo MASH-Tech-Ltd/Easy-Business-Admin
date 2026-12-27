@@ -25,6 +25,7 @@ import {
   Gift,
   BookOpen,
   BarChart2,
+  TrendingUp,
   HardDrive,
   RefreshCw,
   Sparkles,
@@ -356,6 +357,7 @@ export default function Sidebar({ isOpen, onClose }) {
     {
       title: "Analytics & Resources",
       items: [
+        { name: "Platform Sales & GMV", path: "/platform-sales", icon: TrendingUp },
         { name: "Analytics & Tracking", path: "/analytics", icon: BarChart2 },
         { name: "AI Product Autofill", path: "/ai-autofill", icon: Sparkles },
         { name: "Media & Storage", path: "/media-storage", icon: HardDrive },
